@@ -113,3 +113,11 @@ Quy tắc cho cả thêm và sửa khách hàng: tên bắt buộc dài 2–100 
 1. Đăng nhập bằng Cashier. Mở danh sách khách, thêm một khách có số điện thoại mới, sửa điểm rồi tìm lại theo số điện thoại. Kiểm tra nút **Xóa (Chỉ Admin)** vẫn bị khóa sau khi tải và tìm kiếm.
 2. Mở lại WinForms, đăng nhập bằng Admin. Tìm khách vừa tạo, chọn dòng và xóa. Tải lại danh sách để xác nhận.
 3. Sau khi chạy thử, trong Visual Studio mở **Git Changes**, rà lại thay đổi, nhập thông điệp commit rồi **Commit All → Push**.
+
+## 👤 Thông tin tác giả
+
+| Thông tin | Chi tiết |
+|---|---|
+| ✍️ Tác giả | Đào Duy Dũng |
+| 🎓 MSSV | 2124110162 |
+| 🏫 Lớp học phần | CCQ2411E |

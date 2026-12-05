@@ -12,8 +12,9 @@ namespace MiniSupermarket.WinForms
             // Khởi tạo cấu hình ứng dụng Windows Forms
             ApplicationConfiguration.Initialize();
 
-            // Mở giao diện quản lý danh mục
-            Application.Run(new FormCategoryManagement());
+            using var login = new FormLogin();
+            if (login.ShowDialog() == DialogResult.OK)
+                Application.Run(new FormCategoryManagement());
         }
     }
 }

@@ -4,11 +4,6 @@ namespace MiniSupermarket.WinForms
 {
     public partial class FormCategoryManagement : Form
     {
-        private static readonly HttpClient _client = new()
-        {
-            BaseAddress = new Uri("https://localhost:7122/api/"),
-            Timeout = TimeSpan.FromSeconds(15)
-        };
 
         public FormCategoryManagement()
         {
@@ -40,7 +35,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var data = await _client.GetFromJsonAsync<List<CategoryDto>>(route) ?? new List<CategoryDto>();
+                var data = await ApiClientService.Client.GetFromJsonAsync<List<CategoryDto>>(route) ?? new List<CategoryDto>();
                 dgvCategories.DataSource = data;
                 SetupColumns();
                 lblStatus.Text = $"{data.Count} danh mục";
@@ -95,7 +90,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var result = await _client.PostAsJsonAsync("categories", new
+                var result = await ApiClientService.Client.PostAsJsonAsync("categories", new
                 {
                     CategoryName = txtCategoryName.Text.Trim(),
                     Description = txtDescription.Text.Trim()
@@ -120,7 +115,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var result = await _client.PutAsJsonAsync($"categories/{id}", new
+                var result = await ApiClientService.Client.PutAsJsonAsync($"categories/{id}", new
                 {
                     CategoryId = id,
                     CategoryName = txtCategoryName.Text.Trim(),
@@ -147,7 +142,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var result = await _client.DeleteAsync($"categories/{id}");
+                var result = await ApiClientService.Client.DeleteAsync($"categories/{id}");
                 if (!result.IsSuccessStatusCode) { await ShowApiError(result); return; }
                 ClearInputs();
                 await LoadDataAsync();

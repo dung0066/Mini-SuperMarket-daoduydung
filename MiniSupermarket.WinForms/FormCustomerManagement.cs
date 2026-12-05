@@ -4,15 +4,13 @@ namespace MiniSupermarket.WinForms
 {
     public partial class FormCustomerManagement : Form
     {
-        private static readonly HttpClient _client = new()
-        {
-            BaseAddress = new Uri("https://localhost:7122/api/"),
-            Timeout = TimeSpan.FromSeconds(15)
-        };
 
         public FormCustomerManagement()
         {
             InitializeComponent();
+            Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+            btnDelete.Enabled = SessionManager.CurrentRole == "Admin";
+            if (!btnDelete.Enabled) btnDelete.Text = "Xóa (Chỉ Admin)";
             cboMembershipRank.SelectedIndex = 0;
             txtRewardPoints.Text = "0";
             Load += async (_, _) => await LoadDataAsync();
@@ -33,7 +31,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var rows = await _client.GetFromJsonAsync<List<CustomerDto>>(route) ?? new List<CustomerDto>();
+                var rows = await ApiClientService.Client.GetFromJsonAsync<List<CustomerDto>>(route) ?? new List<CustomerDto>();
                 dgvCustomers.DataSource = rows;
                 ConfigureColumns();
                 dgvCustomers.ClearSelection();
@@ -111,7 +109,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var response = await _client.PostAsJsonAsync("customers", RequestBody(0, points));
+                var response = await ApiClientService.Client.PostAsJsonAsync("customers", RequestBody(0, points));
                 if (!response.IsSuccessStatusCode) { await ShowApiError(response); return; }
                 ClearInputs();
                 await LoadDataAsync();
@@ -128,7 +126,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var response = await _client.PutAsJsonAsync($"customers/{id}", RequestBody(id, points));
+                var response = await ApiClientService.Client.PutAsJsonAsync($"customers/{id}", RequestBody(id, points));
                 if (!response.IsSuccessStatusCode) { await ShowApiError(response); return; }
                 ClearInputs();
                 await LoadDataAsync();
@@ -145,7 +143,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var response = await _client.DeleteAsync($"customers/{id}");
+                var response = await ApiClientService.Client.DeleteAsync($"customers/{id}");
                 if (!response.IsSuccessStatusCode) { await ShowApiError(response); return; }
                 ClearInputs();
                 await LoadDataAsync();
@@ -179,7 +177,8 @@ namespace MiniSupermarket.WinForms
         }
         private void SetBusy(bool busy)
         {
-            btnLoad.Enabled = btnAdd.Enabled = btnUpdate.Enabled = btnDelete.Enabled = btnSearch.Enabled = !busy;
+            btnLoad.Enabled = btnAdd.Enabled = btnUpdate.Enabled = btnSearch.Enabled = !busy;
+            btnDelete.Enabled = !busy && SessionManager.CurrentRole == "Admin";
             if (busy) lblStatus.Text = "Đang xử lý...";
         }
         private static void ShowError(string message) => MessageBox.Show(message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);

@@ -1,7 +1,7 @@
 # 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
 
 > **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)  
-> **Bài thực hành:** Buổi 1 – Xây dựng RESTful Web API (In-Memory) & Kết nối WinForms Client (CRUD)  
+> **Bài thực hành:** Buổi 1–2 – CRUD, đăng nhập JWT và phân quyền Admin/Cashier  
 > **Sinh viên thực hiện:** Đào Duy Dũng  
 > **MSSV:** 2124110162
 
@@ -75,15 +75,41 @@ Mini-SuperMarket-daoduydung/
 2. Chuột phải Solution → **Configure Startup Projects** → **Multiple startup projects**: đặt `MiniSupermarket.API` và `MiniSupermarket.WinForms` đều là **Start** (API đứng trước).
 3. Chọn profile **https** cho API, nhấn **F5**.
 4. Swagger: https://localhost:7122/swagger
-5. Trên WinForms, bấm **QUẢN LÝ KHÁCH HÀNG** / **QUẢN LÝ DANH MỤC** để chuyển màn hình.
+5. Đợi Swagger mở, rồi đăng nhập trên WinForms bằng `admin` hoặc `cashier`, cùng mật khẩu thực hành `123456`. Từ màn hình danh mục, bấm **Quản lý khách hàng**. Đóng ứng dụng và mở lại để đổi tài khoản.
 
-> Nếu WinForms báo không kết nối được: chờ API khởi động xong rồi bấm **Tải dữ liệu**. Nếu cổng API khác `7122`, sửa `BaseAddress` trong hai file `FormCategoryManagement.cs` và `FormCustomerManagement.cs`.
+Nếu đổi cổng HTTPS, sửa BaseAddress trong `MiniSupermarket.WinForms/SessionManager.cs` cho khớp profile API.
 
----
+## Buổi 2 – JWT và phân quyền
 
-## ✅ 6. Kiểm tra nhanh
-1. `GET /api/categories` và `GET /api/customers` đều trả về 5 bản ghi mẫu.
-2. Thêm → sửa → xóa → tìm kiếm hoạt động trên cả hai form WinForms.
-3. `POST /api/customers` với SĐT `0901122334` (đã có) → trả về **409 Conflict**.
+`AuthController` cấp JWT có tên người dùng, vai trò và thời hạn 2 giờ. API tạo khóa ký mới mỗi lần khởi động. Khi khởi động lại API hoặc token hết hạn, đăng nhập lại. Dữ liệu mẫu cũng được khởi tạo lại khi chạy lại API.
 
-> ⚠️ Dữ liệu lưu trong RAM, **reset mỗi khi khởi động lại API**.
+`FormLogin` gọi API đăng nhập. `SessionManager` giữ token và vai trò trong bộ nhớ. Hai màn hình quản lý dùng chung `ApiClientService.Client` đã gắn Bearer token cho các yêu cầu tải, thêm, sửa, xóa và tìm kiếm. Form khách hàng hiện quyền ở tiêu đề và khóa nút Xóa đối với Cashier.
+
+### Nghiệm thu bằng Swagger
+
+Mở `https://localhost:7122/swagger`. Với mỗi tài khoản, gọi `POST /api/auth/login` bằng JSON như `{"username":"cashier","password":"123456"}`. Sao chép giá trị `token`, bấm **Authorize** và dán riêng chuỗi token. Swagger tự thêm tiền tố Bearer. Để đổi tài khoản, bấm **Authorize → Logout**, rồi nhập token mới.
+
+| Trạng thái | Thao tác | Kết quả |
+|---|---|---|
+| Chưa đăng nhập | GET /api/categories và GET /api/customers | 401 |
+| Sai mật khẩu | POST /api/auth/login | 401 |
+| Cashier | GET /api/categories/staff-pos | 200 |
+| Cashier | GET /api/categories/admin-dashboard | 403 |
+| Cashier | POST /api/customers với dữ liệu sai bên dưới | 400 và lỗi theo từng trường |
+| Cashier | DELETE /api/customers/1 | 403 |
+| Admin | GET /api/categories/admin-dashboard và GET /api/categories/staff-pos | 200 |
+| Admin | DELETE /api/customers/1 khi khách số 1 còn tồn tại | 204 |
+
+Dữ liệu thử lỗi 400:
+
+```json
+{"customerName":"Khách kiểm thử","phoneNumber":"12345","rewardPoints":-10}
+```
+
+Quy tắc cho cả thêm và sửa khách hàng: tên bắt buộc dài 2–100 ký tự, số điện thoại bắt buộc gồm 10 chữ số bắt đầu bằng 0, địa chỉ tối đa 250 ký tự, điểm tích lũy từ 0 đến 1.000.000. Số điện thoại hợp lệ nhưng trùng khách khác trả về 409.
+
+### Nghiệm thu trên WinForms
+
+1. Đăng nhập bằng Cashier. Mở danh sách khách, thêm một khách có số điện thoại mới, sửa điểm rồi tìm lại theo số điện thoại. Kiểm tra nút **Xóa (Chỉ Admin)** vẫn bị khóa sau khi tải và tìm kiếm.
+2. Mở lại WinForms, đăng nhập bằng Admin. Tìm khách vừa tạo, chọn dòng và xóa. Tải lại danh sách để xác nhận.
+3. Sau khi chạy thử, trong Visual Studio mở **Git Changes**, rà lại thay đổi, nhập thông điệp commit rồi **Commit All → Push**.

@@ -1,13 +1,23 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 
 namespace MiniSupermarket.API.Controllers
 {
     [Route("api/[controller]")]
+    [Authorize]
     [ApiController]
     public class CategoriesController : ControllerBase
     {
+        [HttpGet("admin-dashboard")]
+        [Authorize(Roles = "Admin")]
+        public IActionResult GetAdminDashboard() => Ok(new { message = "Chào mừng Admin!" });
+
+        [HttpGet("staff-pos")]
+        [Authorize(Roles = "Admin,Cashier")]
+        public IActionResult GetStaffPos() => Ok(new { message = "Màn hình POS sẵn sàng phục vụ." });
+
         // Du lieu mau luu tam trong RAM
         private static readonly List<Category> _categories = new()
         {

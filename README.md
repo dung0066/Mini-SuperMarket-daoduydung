@@ -150,17 +150,7 @@ Buổi 3 chuyển toàn bộ dữ liệu phân hệ Nhóm hàng (`Categories`) v
   3. Chạy API bằng profile `https`, sau đó chạy WinForms và đăng nhập bằng `admin` hoặc `cashier` (mật khẩu `123456`).
 * **Kiểm tra dữ liệu trong SSMS:** Kết nối `localhost\SQLEXPRESS` bằng Windows Authentication, mở `KiemTra.sql` và nhấn **F5** để đối chiếu số lượng bản ghi (`5` nhóm hàng, `15` sản phẩm, `3` khách hàng) và lịch sử migration.
 
-### 3. Đối chiếu 5 mục chấm điểm Buổi 3
-
-| Mục | Minh chứng cần kiểm tra |
-|---|---|
-| 1 • 2 điểm | Swagger thêm nhóm hàng mới, kiểm tra ID tự tăng trong SSMS |
-| 2 • 2 điểm | WinForms sửa nhóm hàng, đóng và mở lại cả API lẫn WinForms để kiểm tra dữ liệu vẫn lưu |
-| 3 • 2 điểm | Kiểm tra migration `AddCustomersTable`, 3 khách mẫu và 6 endpoint API khách hàng |
-| 4 • 2 điểm | WinForms tìm khách theo SĐT, cập nhật điểm và hạng rồi đối chiếu trong SQL Server |
-| 5 • 2 điểm | Commit và push đầy đủ source code, thư mục `Migrations` và `README.md` lên nhánh `Buoi-3` |
-
-### 4. Kịch bản nghiệm thu Buổi 3
+### 3. Nghiệm thu Buổi 3
 * **Swagger:**
   * `POST /api/auth/login` với `{"username":"admin","password":"123456"}` và dán token vào **Authorize**.
   * `GET /api/categories` trả về 5 nhóm ban đầu; thử `POST` nhóm mới (`{"categoryName":"Đồ gia dụng","description":"Khăn giấy"}`), sau đó kiểm tra `GET /{id}`, `PUT /{id}`, `DELETE /{id}` (xóa nhóm đang có sản phẩm trả `409`).

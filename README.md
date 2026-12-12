@@ -28,11 +28,14 @@ Dự án gồm 2 project độc lập trong cùng một Solution:
 Mini-SuperMarket-daoduydung/
 ├── MiniSupermarket.API/             # Backend Web API
 │   ├── Data/                        # SupermarketDbContext (EF Core)
-│   ├── Migrations/                  # InitialCreateDatabase, AddCustomersTable, AlignCategoryDescription
+│   ├── Migrations/                  # InitialCreateDatabase, AddCustomersTable, AlignCategoryDescription, InitFullDatabaseWithSeedData
 │   ├── Models/
+│   │   ├── User.cs                  # Nhân viên & phân quyền
 │   │   ├── Category.cs              # Nhóm hàng
-│   │   ├── Product.cs               # Sản phẩm (tra cứu kho)
-│   │   └── Customer.cs              # Khách hàng
+│   │   ├── Product.cs               # Sản phẩm & cảnh báo IsLowStock
+│   │   ├── Customer.cs              # Khách hàng thân thiết
+│   │   ├── Order.cs                 # Hóa đơn bán lẻ
+│   │   └── OrderDetail.cs           # Chi tiết hóa đơn
 │   ├── Controllers/
 │   │   ├── AuthController.cs        # Đăng nhập JWT
 │   │   ├── CategoriesController.cs  # CRUD + tìm kiếm (SQL Server)
@@ -65,6 +68,7 @@ Mini-SuperMarket-daoduydung/
 | PUT | `/categories/{id}` | Cập nhật |
 | DELETE | `/categories/{id}` | Xóa (nhóm đang chứa hàng → `409 Conflict`) |
 | GET | `/products` | Lấy danh sách sản phẩm / tra cứu tồn kho |
+| GET | `/products/with-category` | Lấy danh sách sản phẩm kèm tên danh mục (Eager Loading `.Include`) |
 | GET | `/customers` | Lấy tất cả khách hàng |
 | GET | `/customers/{id}` | Lấy khách hàng theo ID |
 | GET | `/customers/search?keyword=` | Tìm theo tên hoặc SĐT |
@@ -75,9 +79,12 @@ Mini-SuperMarket-daoduydung/
 **Mã trả về:** `200/201/204` thành công · `400` thiếu/sai dữ liệu · `401` chưa đăng nhập · `403` không đủ quyền · `404` không tìm thấy · `409` trùng SĐT hoặc nhóm đang chứa sản phẩm.
 
 **Model:**
+* `User`: `UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`
 * `Category`: `CategoryId`, `CategoryName`, `Description`
-* `Product`: `ProductId`, `ProductCode`, `ProductName`, `CategoryId`, `UnitPrice`, `StockQuantity`
+* `Product`: `ProductId`, `Barcode`, `ProductName`, `Price`, `StockQuantity`, `IsLowStock`, `CategoryId`
 * `Customer`: `CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`
+* `Order`: `OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `TotalItems`, `FinalAmount`, `RewardPoints`
+* `OrderDetail`: `OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`
 
 ---
 
@@ -134,12 +141,19 @@ Quy tắc cho cả thêm và sửa khách hàng: tên bắt buộc dài 2–100 
 
 Buổi 3 chuyển toàn bộ dữ liệu phân hệ Nhóm hàng (`Categories`) và Khách hàng (`Customers`) từ bộ nhớ tạm (RAM) sang lưu trữ bền vững trên **SQL Server** bằng **Entity Framework Core Code-First** (`SupermarketDbContext`, LINQ và `async/await`), đồng thời bổ sung màn hình **Tra cứu tồn kho** (`FormStock` và `ProductsController`).
 
-### 1. EF Core Code-First và Cơ sở dữ liệu
+### 1. EF Core Code-First và Cơ sở dữ liệu (6 bảng chuẩn 3NF)
 * **Chuỗi kết nối:** Đã cấu hình sẵn Windows Authentication trên `localhost\SQLEXPRESS`, database `DaoDuyDungMiniSupermarketDb` trong `MiniSupermarket.API/appsettings.json` (`DefaultConnection`).
-* **Các Migration:**
-  * `InitialCreateDatabase`: Tạo bảng `Categories`, `Products` và quan hệ 1–nhiều (1 nhóm hàng có nhiều sản phẩm), kèm dữ liệu mẫu (5 nhóm hàng, 15 sản phẩm `NM0001`–`NM0015`).
-  * `AddCustomersTable`: Tạo bảng `Customers` với ràng buộc số điện thoại duy nhất (`UNIQUE`), điểm mặc định `0`, hạng mặc định `Chuẩn`, kèm 3 khách hàng mẫu.
-  * `AlignCategoryDescription`: Cập nhật độ dài cột `Description` của bảng `Categories` từ 500 xuống 255 ký tự theo yêu cầu bài học.
+* **6 Thực thể & Data Seeding (Tiệm Tạp hóa Ngọc Mai):**
+  * `Users` (15 nhân viên: Admin, Cashier, Warehouse và 1 tài khoản bị khóa) — Unique Index trên `Username`.
+  * `Categories` (15 nhóm hàng tạp hóa) — Unique Index trên `CategoryName`.
+  * `Products` (20 sản phẩm `NM0001`–`NM0020`, kèm thuộc tính `IsLowStock => StockQuantity <= 20`) — Unique Index trên `Barcode`.
+  * `Customers` (15 khách hàng thân thiết) — Unique Index trên `PhoneNumber`.
+  * `Orders` (15 hóa đơn bán lẻ `NM20261001-001`–`NM20261007-002`) — Unique Index trên `OrderCode`.
+  * `OrderDetails` (18 dòng chi tiết hóa đơn liên kết `Orders` và `Products`).
+* **Các Migration:** `InitialCreateDatabase`, `AddCustomersTable`, `AlignCategoryDescription`, và `InitFullDatabaseWithSeedData`.
+* **Bài tập mở rộng:**
+  * `GET /api/products/with-category`: trả về danh sách sản phẩm kèm `CategoryName` bằng `.Include(p => p.Category)` và `.AsNoTracking()`.
+  * Thuộc tính `IsLowStock` trong `Models/Product.cs` cảnh báo các mặt hàng có tồn kho `<= 20`.
 * **JWT Secret:** Đọc từ `JwtSettings` (có thể truyền qua biến môi trường `JwtSettings__Secret` tối thiểu 32 byte; nếu để trống API tự sinh khóa tạm mỗi lần chạy để tránh lộ khóa lên GitHub).
 
 ### 2. Hướng dẫn chạy nhanh Buổi 3
@@ -148,14 +162,14 @@ Buổi 3 chuyển toàn bộ dữ liệu phân hệ Nhóm hàng (`Categories`) v
   1. Mở `Mini-SuperMarket-daoduydung.slnx`, đặt `MiniSupermarket.API` làm Startup Project và Default Project trong Package Manager Console.
   2. Chạy lệnh `Update-Database` một lần để tạo database (hoặc mở file `NgocMai.sql` trong SSMS và chạy thay cho `Update-Database` — chỉ chọn 1 trong 2 cách).
   3. Chạy API bằng profile `https`, sau đó chạy WinForms và đăng nhập bằng `admin` hoặc `cashier` (mật khẩu `123456`).
-* **Kiểm tra dữ liệu trong SSMS:** Kết nối `localhost\SQLEXPRESS` bằng Windows Authentication, mở `KiemTra.sql` và nhấn **F5** để đối chiếu số lượng bản ghi (`5` nhóm hàng, `15` sản phẩm, `3` khách hàng) và lịch sử migration.
+* **Kiểm tra dữ liệu trong SSMS:** Kết nối `localhost\SQLEXPRESS` bằng Windows Authentication, mở `KiemTra.sql` và nhấn **F5** để đối chiếu đủ 6 bảng (`15` nhân viên, `15` nhóm hàng, `20` sản phẩm, `15` khách hàng, `15` hóa đơn, `18` chi tiết hóa đơn) và lịch sử migration.
 
 ### 3. Nghiệm thu Buổi 3
 * **Swagger:**
-  * `POST /api/auth/login` với `{"username":"admin","password":"123456"}` và dán token vào **Authorize**.
-  * `GET /api/categories` trả về 5 nhóm ban đầu; thử `POST` nhóm mới (`{"categoryName":"Đồ gia dụng","description":"Khăn giấy"}`), sau đó kiểm tra `GET /{id}`, `PUT /{id}`, `DELETE /{id}` (xóa nhóm đang có sản phẩm trả `409`).
-  * `GET /api/products` trả về 15 sản phẩm mẫu (`NM0001`–`NM0015`).
-  * `GET /api/customers` trả về 3 khách mẫu; thử `POST` (`{"customerName":"Khách thử","phoneNumber":"0900000012"}`), tìm kiếm `GET /search?keyword=...`, cập nhật điểm/hạng và kiểm tra trùng SĐT trả `409`. Chỉ `Admin` được xóa khách.
+  * `POST /api/auth/login` với `{"username":"admin","password":"123456"}` (xác thực trực tiếp từ bảng `Users` trong SQL Server) và dán token vào **Authorize**.
+  * `GET /api/categories` trả về 15 nhóm hàng; thử `POST` nhóm mới, sau đó kiểm tra `GET /{id}`, `PUT /{id}`, `DELETE /{id}` (xóa nhóm đang có sản phẩm trả `409`).
+  * `GET /api/products` và `GET /api/products/with-category` trả về 20 sản phẩm mẫu (`NM0001`–`NM0020`) kèm tên danh mục và cờ `isLowStock`.
+  * `GET /api/customers` trả về 15 khách mẫu; thử `POST` (`{"customerName":"Khách thử","phoneNumber":"0900000012"}`), tìm kiếm `GET /search?keyword=...`, cập nhật điểm/hạng và kiểm tra trùng SĐT trả `409`. Chỉ `Admin` được xóa khách (khách đã có hóa đơn trả `409`).
 * **WinForms:**
   * Mở nút **Xem tồn kho** để lọc sản phẩm theo tên, nhóm hàng hoặc mã nội bộ (các dòng có tồn kho dưới 10 đơn vị được tô màu vàng cảnh báo).
   * Thêm và sửa một nhóm hàng trống cùng một khách hàng thử, chạy `KiemTra.sql` trong SSMS, tắt rồi mở lại cả API và WinForms để xác nhận dữ liệu bền vững, sau đó xóa dữ liệu thử và đối chiếu lại.

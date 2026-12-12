@@ -1,18 +1,27 @@
-using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
 namespace MiniSupermarket.API.Models;
 
+/// <summary>
+/// Thực thể phân loại nhóm hàng hóa tại Tiệm Tạp hóa Ngọc Mai.
+/// Ánh xạ tương ứng với bảng [Categories] trong SQL Server.
+/// </summary>
 [Table("Categories")]
 public class Category
 {
-    [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int CategoryId { get; set; }
-    [Required, StringLength(100)]
-    public string CategoryName { get; set; } = "";
+
+    [Required(ErrorMessage = "Tên nhóm hàng không được để trống!")]
+    [StringLength(100, ErrorMessage = "Tên nhóm hàng không vượt quá 100 ký tự!")]
+    public string CategoryName { get; set; } = string.Empty;
+
     [StringLength(255)]
     public string? Description { get; set; }
+
     [JsonIgnore]
-    public ICollection<Product> Products { get; set; } = new List<Product>();
+    public virtual ICollection<Product> Products { get; set; } = new List<Product>();
 }

@@ -57,6 +57,9 @@ namespace MiniSupermarket.API.Controllers
             if (string.IsNullOrWhiteSpace(newCat.CategoryName))
                 return BadRequest(new { message = "Tên không được trống!" });
 
+            if (await db.Categories.AnyAsync(c => c.CategoryName == newCat.CategoryName))
+                return Conflict(new { message = "Tên nhóm hàng này đã tồn tại!" });
+
             newCat.CategoryId = 0;
 
             db.Categories.Add(newCat);
@@ -75,6 +78,9 @@ namespace MiniSupermarket.API.Controllers
 
             if (cat == null)
                 return NotFound(new { message = "Không tìm thấy nhóm hàng cần sửa!" });
+
+            if (await db.Categories.AnyAsync(c => c.CategoryId != id && c.CategoryName == updateCat.CategoryName))
+                return Conflict(new { message = "Tên nhóm hàng này đã tồn tại!" });
 
             cat.CategoryName = updateCat.CategoryName;
             cat.Description = updateCat.Description;

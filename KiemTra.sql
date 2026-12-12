@@ -1,15 +1,31 @@
 ﻿USE [DaoDuyDungMiniSupermarketDb];
 GO
 SELECT @@SERVERNAME AS MayChu, DB_NAME() AS CoSoDuLieu;
-SELECT (SELECT COUNT(*) FROM dbo.Categories) AS NhomHang,
+
+-- Kiểm tra số lượng dữ liệu mẫu (>= 15 dòng/bảng)
+SELECT (SELECT COUNT(*) FROM dbo.Users) AS NhanVien,
+       (SELECT COUNT(*) FROM dbo.Categories) AS NhomHang,
        (SELECT COUNT(*) FROM dbo.Products) AS SanPham,
-       (SELECT COUNT(*) FROM dbo.Customers) AS KhachHang;
+       (SELECT COUNT(*) FROM dbo.Customers) AS KhachHang,
+       (SELECT COUNT(*) FROM dbo.Orders) AS HoaDon,
+       (SELECT COUNT(*) FROM dbo.OrderDetails) AS ChiTietHoaDon;
+
+-- Kiểm tra cấu trúc 6 bảng hệ thống
 SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, COLUMN_DEFAULT
 FROM INFORMATION_SCHEMA.COLUMNS
-WHERE TABLE_SCHEMA='dbo' AND TABLE_NAME IN ('Categories','Products','Customers')
+WHERE TABLE_SCHEMA='dbo' AND TABLE_NAME IN ('Users','Categories','Products','Customers','Orders','OrderDetails')
 ORDER BY TABLE_NAME, ORDINAL_POSITION;
+
+-- Lịch sử Migrations EF Core
 SELECT * FROM dbo.__EFMigrationsHistory;
+
+-- Xem dữ liệu từng bảng của Tiệm Tạp hóa Ngọc Mai
+SELECT * FROM dbo.Users ORDER BY UserId;
 SELECT * FROM dbo.Categories ORDER BY CategoryId;
-SELECT p.Barcode,p.ProductName,c.CategoryName,p.Price,p.StockQuantity
-FROM dbo.Products p JOIN dbo.Categories c ON p.CategoryId=c.CategoryId ORDER BY p.ProductId;
+SELECT p.ProductId, p.Barcode, p.ProductName, c.CategoryName, p.Price, p.StockQuantity,
+       CASE WHEN p.StockQuantity <= 20 THEN N'Sắp hết hàng' ELSE N'Ổn định' END AS TrangThaiKho
+FROM dbo.Products p JOIN dbo.Categories c ON p.CategoryId = c.CategoryId
+ORDER BY p.ProductId;
 SELECT * FROM dbo.Customers ORDER BY CustomerId;
+SELECT * FROM dbo.Orders ORDER BY OrderId;
+SELECT * FROM dbo.OrderDetails ORDER BY OrderDetailId;

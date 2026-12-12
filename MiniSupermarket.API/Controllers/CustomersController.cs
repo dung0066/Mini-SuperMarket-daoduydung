@@ -70,6 +70,8 @@ namespace MiniSupermarket.API.Controllers
         {
             var customer = await db.Customers.FindAsync(id);
             if (customer is null) return NotFound(new { message = "Không tìm thấy khách hàng cần xóa!" });
+            if (await db.Orders.AnyAsync(o => o.CustomerId == id))
+                return Conflict(new { message = "Khách hàng đã có hóa đơn mua hàng, không thể xóa!" });
             db.Customers.Remove(customer);
             await db.SaveChangesAsync();
             return NoContent();

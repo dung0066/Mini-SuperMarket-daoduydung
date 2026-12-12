@@ -8,6 +8,15 @@ namespace MiniSupermarket.WinForms
         public FormCategoryManagement()
         {
             InitializeComponent();
+            txtCategoryName.MaxLength = 100;
+            txtDescription.MaxLength = 255;
+            var stock = new Button { Text = "XEM TỒN KHO", FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(252, 211, 121), ForeColor = Color.FromArgb(12, 68, 61),
+                Font = btnNavigate.Font, Bounds = new Rectangle(658, 24, 164, 38) };
+            stock.FlatAppearance.BorderSize = 0;
+            stock.Click += (_, _) => { using var view = new FormStock(); view.ShowDialog(this); };
+            pnlHeader.Controls.Add(stock);
+            stock.BringToFront();
             Load += async (_, _) => await LoadDataAsync();
             btnLoad.Click += async (_, _) => await LoadDataAsync();
             btnAdd.Click += async (_, _) => await AddAsync();

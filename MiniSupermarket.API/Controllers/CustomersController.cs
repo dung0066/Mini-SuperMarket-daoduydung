@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using MiniSupermarket.API.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
@@ -7,76 +9,69 @@ namespace MiniSupermarket.API.Controllers
     [Authorize(Roles = "Admin,Cashier")]
     [ApiController]
     [Route("api/[controller]")]
-    public class CustomersController : ControllerBase
+    public class CustomersController(SupermarketDbContext db) : ControllerBase
     {
-        // Du lieu tam trong bo nho, se khoi tao lai moi lan restart API.
-        private static readonly List<Customer> _customers = new()
-        {
-            new Customer { CustomerId = 1, CustomerName = "Nguyễn Văn A", PhoneNumber = "0901122334", Address = "Quận 1, TP. HCM", RewardPoints = 150, MembershipRank = "Vàng" },
-            new Customer { CustomerId = 2, CustomerName = "Trần Thị B", PhoneNumber = "0918877665", Address = "Quận 3, TP. HCM", RewardPoints = 50, MembershipRank = "Bạc" },
-            new Customer { CustomerId = 3, CustomerName = "Lê Văn C", PhoneNumber = "0983344556", Address = "Quận Gò Vấp, TP. HCM", RewardPoints = 10, MembershipRank = "Chuẩn" },
-            new Customer { CustomerId = 4, CustomerName = "Phạm Hồng Nhung", PhoneNumber = "0988456789", Address = "Quận Bình Thạnh, TP. HCM", RewardPoints = 520, MembershipRank = "Bạch Kim" },
-            new Customer { CustomerId = 5, CustomerName = "Võ Thành Nam", PhoneNumber = "0909567890", Address = "Quận Phú Nhuận, TP. HCM", RewardPoints = 80, MembershipRank = "Bạc" }
-        };
-
         [HttpGet]
-        public IActionResult GetAll() => Ok(_customers);
+        public async Task<IActionResult> GetAll() => Ok(await db.Customers.AsNoTracking().OrderBy(c => c.CustomerId).ToListAsync());
 
         [HttpGet("{id:int}")]
-        public IActionResult GetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
-            var customer = _customers.FirstOrDefault(c => c.CustomerId == id);
+            var customer = await db.Customers.FindAsync(id);
             return customer is null ? NotFound(new { message = "Không tìm thấy khách hàng!" }) : Ok(customer);
         }
 
         [HttpGet("search")]
-        public IActionResult Search([FromQuery] string keyword)
+        public async Task<IActionResult> Search([FromQuery] string keyword)
         {
             if (string.IsNullOrWhiteSpace(keyword))
                 return BadRequest(new { message = "Vui lòng nhập tên hoặc số điện thoại cần tìm!" });
-            return Ok(_customers.Where(c =>
-                c.CustomerName.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-                || c.PhoneNumber.Contains(keyword, StringComparison.OrdinalIgnoreCase)).ToList());
+            return Ok(await db.Customers.AsNoTracking().Where(c =>
+                c.CustomerName.Contains(keyword)
+                || c.PhoneNumber.Contains(keyword)).ToListAsync());
         }
 
         [HttpPost]
-        public IActionResult Create([FromBody] Customer newCustomer)
+        public async Task<IActionResult> Create([FromBody] Customer newCustomer)
         {
             if (string.IsNullOrWhiteSpace(newCustomer.CustomerName) ||
                 string.IsNullOrWhiteSpace(newCustomer.PhoneNumber))
                 return BadRequest(new { message = "Tên khách hàng và số điện thoại không được để trống!" });
-            if (_customers.Any(c => c.PhoneNumber == newCustomer.PhoneNumber))
+            if (await db.Customers.AnyAsync(c => c.PhoneNumber == newCustomer.PhoneNumber))
                 return Conflict(new { message = "Số điện thoại này đã tồn tại trong hệ thống!" });
 
-            newCustomer.CustomerId = _customers.Count > 0 ? _customers.Max(c => c.CustomerId) + 1 : 1;
-            _customers.Add(newCustomer);
+            newCustomer.CustomerId = 0;
+            db.Customers.Add(newCustomer);
+            await db.SaveChangesAsync();
             return CreatedAtAction(nameof(GetById), new { id = newCustomer.CustomerId }, newCustomer);
         }
 
         [HttpPut("{id:int}")]
-        public IActionResult Update(int id, [FromBody] Customer updated)
+        public async Task<IActionResult> Update(int id, [FromBody] Customer updated)
         {
-            var customer = _customers.FirstOrDefault(c => c.CustomerId == id);
+            var customer = await db.Customers.FindAsync(id);
             if (customer is null) return NotFound(new { message = "Không tìm thấy khách hàng cần sửa!" });
             if (string.IsNullOrWhiteSpace(updated.CustomerName) || string.IsNullOrWhiteSpace(updated.PhoneNumber))
                 return BadRequest(new { message = "Tên và số điện thoại không được để trống!" });
-            if (_customers.Any(c => c.CustomerId != id && c.PhoneNumber == updated.PhoneNumber))
+            if (await db.Customers.AnyAsync(c => c.CustomerId != id && c.PhoneNumber == updated.PhoneNumber))
                 return Conflict(new { message = "Số điện thoại này đã tồn tại trong hệ thống!" });
             customer.CustomerName = updated.CustomerName;
             customer.PhoneNumber = updated.PhoneNumber;
             customer.Address = updated.Address;
             customer.RewardPoints = updated.RewardPoints;
             customer.MembershipRank = updated.MembershipRank;
+            await db.SaveChangesAsync();
             return NoContent();
         }
 
         [Authorize(Roles = "Admin")]
         [HttpDelete("{id:int}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var customer = _customers.FirstOrDefault(c => c.CustomerId == id);
+            var customer = await db.Customers.FindAsync(id);
             if (customer is null) return NotFound(new { message = "Không tìm thấy khách hàng cần xóa!" });
-            _customers.Remove(customer);
+            db.Customers.Remove(customer);
+            await db.SaveChangesAsync();
             return NoContent();
         }
     }

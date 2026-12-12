@@ -8,7 +8,7 @@ namespace MiniSupermarket.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController(SymmetricSecurityKey signingKey) : ControllerBase
+public class AuthController(SymmetricSecurityKey signingKey, IConfiguration config) : ControllerBase
 {
     [AllowAnonymous]
     [HttpPost("login")]
@@ -23,7 +23,7 @@ public class AuthController(SymmetricSecurityKey signingKey) : ControllerBase
         if (role is null)
             return Unauthorized(new { success = false, message = "Sai tài khoản hoặc mật khẩu!" });
 
-        var jwt = new JwtSecurityToken("MiniSupermarket.API", "MiniSupermarket.Client",
+        var jwt = new JwtSecurityToken(config["JwtSettings:Issuer"], config["JwtSettings:Audience"],
             new[] { new Claim(ClaimTypes.Name, request.Username), new Claim(ClaimTypes.Role, role) },
             expires: DateTime.UtcNow.AddHours(2),
             signingCredentials: new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256));

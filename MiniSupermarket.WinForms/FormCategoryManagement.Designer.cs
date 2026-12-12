@@ -1,3 +1,4 @@
+#nullable enable annotations
 namespace MiniSupermarket.WinForms
 {
     partial class FormCategoryManagement
@@ -18,7 +19,7 @@ namespace MiniSupermarket.WinForms
             pnlHeader.Location = new Point(0, 0);
             pnlHeader.Size = new Size(1120, 86);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.BackColor = Color.FromArgb(23, 46, 77);
+            pnlHeader.BackColor = Color.FromArgb(12, 68, 61);
             lblBrand = new Label();
             lblBrand.Location = new Point(26, 14);
             lblBrand.Size = new Size(690, 33);
@@ -32,8 +33,8 @@ namespace MiniSupermarket.WinForms
             lblSubtitle.Location = new Point(28, 51);
             lblSubtitle.Size = new Size(650, 23);
             lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Text = "MINI SUPERMARKET  /  NHÓM HÀNG HÓA";
-            lblSubtitle.ForeColor = Color.FromArgb(196, 216, 241);
+            lblSubtitle.Text = "TIỆM TẠP HÓA NGỌC MAI  /  NHÓM HÀNG HÓA";
+            lblSubtitle.ForeColor = Color.FromArgb(176, 234, 210);
             lblSubtitle.BackColor = Color.Transparent;
             lblSubtitle.Font = new Font("Segoe UI", 9.5F);
             btnNavigate = new Button();
@@ -41,7 +42,7 @@ namespace MiniSupermarket.WinForms
             btnNavigate.Size = new Size(256, 38);
             btnNavigate.Name = "btnNavigate";
             btnNavigate.Text = "QUẢN LÝ KHÁCH HÀNG  →";
-            btnNavigate.BackColor = Color.FromArgb(51, 79, 118);
+            btnNavigate.BackColor = Color.FromArgb(23, 106, 92);
             btnNavigate.ForeColor = Color.White;
             btnNavigate.FlatStyle = FlatStyle.Flat;
             btnNavigate.FlatAppearance.BorderSize = 0;
@@ -109,7 +110,7 @@ namespace MiniSupermarket.WinForms
             btnLoad.Size = new Size(155, 40);
             btnLoad.Name = "btnLoad";
             btnLoad.Text = "Tải dữ liệu";
-            btnLoad.BackColor = Color.FromArgb(37, 99, 235);
+            btnLoad.BackColor = Color.FromArgb(15, 118, 110);
             btnLoad.ForeColor = Color.White;
             btnLoad.FlatStyle = FlatStyle.Flat;
             btnLoad.FlatAppearance.BorderSize = 0;
@@ -121,7 +122,7 @@ namespace MiniSupermarket.WinForms
             btnAdd.Size = new Size(135, 40);
             btnAdd.Name = "btnAdd";
             btnAdd.Text = "+  Thêm";
-            btnAdd.BackColor = Color.FromArgb(22, 163, 74);
+            btnAdd.BackColor = Color.FromArgb(20, 125, 77);
             btnAdd.ForeColor = Color.White;
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.FlatAppearance.BorderSize = 0;
@@ -133,7 +134,7 @@ namespace MiniSupermarket.WinForms
             btnUpdate.Size = new Size(135, 40);
             btnUpdate.Name = "btnUpdate";
             btnUpdate.Text = "Sửa";
-            btnUpdate.BackColor = Color.FromArgb(217, 119, 6);
+            btnUpdate.BackColor = Color.FromArgb(167, 85, 8);
             btnUpdate.ForeColor = Color.White;
             btnUpdate.FlatStyle = FlatStyle.Flat;
             btnUpdate.FlatAppearance.BorderSize = 0;
@@ -145,7 +146,7 @@ namespace MiniSupermarket.WinForms
             btnDelete.Size = new Size(135, 40);
             btnDelete.Name = "btnDelete";
             btnDelete.Text = "Xóa";
-            btnDelete.BackColor = Color.FromArgb(220, 38, 38);
+            btnDelete.BackColor = Color.FromArgb(183, 47, 61);
             btnDelete.ForeColor = Color.White;
             btnDelete.FlatStyle = FlatStyle.Flat;
             btnDelete.FlatAppearance.BorderSize = 0;
@@ -163,7 +164,7 @@ namespace MiniSupermarket.WinForms
             btnSearch.Size = new Size(133, 40);
             btnSearch.Name = "btnSearch";
             btnSearch.Text = "Tìm kiếm";
-            btnSearch.BackColor = Color.FromArgb(23, 46, 77);
+            btnSearch.BackColor = Color.FromArgb(12, 68, 61);
             btnSearch.ForeColor = Color.White;
             btnSearch.FlatStyle = FlatStyle.Flat;
             btnSearch.FlatAppearance.BorderSize = 0;
@@ -208,18 +209,18 @@ namespace MiniSupermarket.WinForms
             dgvCategories.MultiSelect = false;
             dgvCategories.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvCategories.EnableHeadersVisualStyles = false;
-            dgvCategories.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(23, 46, 77);
+            dgvCategories.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(12, 68, 61);
             dgvCategories.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
             dgvCategories.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             dgvCategories.DefaultCellStyle.ForeColor = Color.FromArgb(30, 45, 68);
             dgvCategories.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F);
-            dgvCategories.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(244, 247, 251);
+            dgvCategories.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(241, 248, 245);
             dgvCategories.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
             lblFooter = new Label();
             lblFooter.Location = new Point(24, 678);
             lblFooter.Size = new Size(1072, 23);
             lblFooter.Name = "lblFooter";
-            lblFooter.Text = "Dữ liệu được lưu tạm trên RAM của API và sẽ khởi tạo lại khi khởi động lại server.";
+            lblFooter.Text = "Đào Duy Dũng    •    2124110162    •    CCQ2411E                         Buổi 3    /    Ngọc Mai    /    SQL Server";
             lblFooter.ForeColor = Color.FromArgb(100, 116, 139);
             lblFooter.Font = new Font("Segoe UI", 9F);
             this.Controls.Add(pnlHeader);
@@ -248,11 +249,11 @@ namespace MiniSupermarket.WinForms
             ((System.ComponentModel.ISupportInitialize)dgvCategories).EndInit();
             // Window configuration
             Name = "FormCategoryManagement";
-            Text = "Quản lý danh mục - Mini Supermarket";
+            Text = "Quản lý danh mục - Tạp hóa Ngọc Mai";
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1120, 720);
-            BackColor = Color.FromArgb(244, 247, 251);
+            BackColor = Color.FromArgb(241, 248, 245);
             Font = new Font("Segoe UI", 10F);
             StartPosition = FormStartPosition.CenterScreen;
             MinimumSize = new Size(1136, 759);
@@ -261,28 +262,28 @@ namespace MiniSupermarket.WinForms
         }
         #endregion
 
-        private Panel pnlHeader;
-        private Label lblBrand;
-        private Label lblSubtitle;
-        private Button btnNavigate;
-        private Panel pnlInputs;
-        private Label lblSection;
-        private Label lblTxtId;
-        private TextBox txtId;
-        private Label lblTxtCategoryName;
-        private TextBox txtCategoryName;
-        private Label lblTxtDescription;
-        private TextBox txtDescription;
-        private Button btnLoad;
-        private Button btnAdd;
-        private Button btnUpdate;
-        private Button btnDelete;
-        private TextBox txtKeyword;
-        private Button btnSearch;
-        private Label lblSearch;
-        private Label lblGridTitle;
-        private Label lblStatus;
-        private DataGridView dgvCategories;
-        private Label lblFooter;
+        private Panel pnlHeader = null!;
+        private Label lblBrand = null!;
+        private Label lblSubtitle = null!;
+        private Button btnNavigate = null!;
+        private Panel pnlInputs = null!;
+        private Label lblSection = null!;
+        private Label lblTxtId = null!;
+        private TextBox txtId = null!;
+        private Label lblTxtCategoryName = null!;
+        private TextBox txtCategoryName = null!;
+        private Label lblTxtDescription = null!;
+        private TextBox txtDescription = null!;
+        private Button btnLoad = null!;
+        private Button btnAdd = null!;
+        private Button btnUpdate = null!;
+        private Button btnDelete = null!;
+        private TextBox txtKeyword = null!;
+        private Button btnSearch = null!;
+        private Label lblSearch = null!;
+        private Label lblGridTitle = null!;
+        private Label lblStatus = null!;
+        private DataGridView dgvCategories = null!;
+        private Label lblFooter = null!;
     }
 }

@@ -8,7 +8,9 @@ namespace MiniSupermarket.WinForms
         public FormCustomerManagement()
         {
             InitializeComponent();
-            Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+            txtAddress.MaxLength = 200;
+            txtCustomerName.MaxLength = 100;
+            Text = $"Ngọc Mai • Khách hàng • Quyền: {SessionManager.CurrentRole}";
             btnDelete.Enabled = SessionManager.CurrentRole == "Admin";
             if (!btnDelete.Enabled) btnDelete.Text = "Xóa (Chỉ Admin)";
             cboMembershipRank.SelectedIndex = 0;

@@ -4,65 +4,88 @@ namespace MiniSupermarket.WinForms;
 
 internal sealed class FormStock : Form
 {
-    private record Item(string Barcode, string ProductName, string GroupName, decimal Price, int StockQuantity);
+    private sealed record Item(string Barcode, string ProductName, string GroupName, decimal Price, int StockQuantity, bool IsLowStock)
+    {
+        public string Status => IsLowStock ? "Sắp hết" : "Đủ hàng";
+    }
+
     private List<Item> items = [];
     private readonly TextBox filter = new() { PlaceholderText = "Tên hàng, mã hoặc nhóm hàng" };
-    private readonly Label summary = new() { AutoSize = true };
-    private readonly DataGridView grid = new()
-    {
-        ReadOnly = true, RowHeadersVisible = false, AllowUserToAddRows = false,
-        AllowUserToDeleteRows = false, AutoGenerateColumns = false, BackgroundColor = Color.White,
-        BorderStyle = BorderStyle.None, SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-        EnableHeadersVisualStyles = false, ColumnHeadersHeight = 40, MultiSelect = false
-    };
+    private readonly CheckBox lowOnly = new() { Text = "Chỉ hàng sắp hết", AutoSize = true, Font = NgocMaiUi.Small };
+    private readonly Label summary = NgocMaiUi.Text("Đang tải tồn kho…", NgocMaiUi.Small, NgocMaiUi.Muted);
+    private readonly DataGridView grid = new() { AutoGenerateColumns = false };
+    private readonly Button reload = NgocMaiUi.Action("Tải lại");
 
     public FormStock()
     {
-        Text = "Tạp hóa Ngọc Mai • Tra cứu kho";
-        ClientSize = new Size(970, 680);
         StartPosition = FormStartPosition.CenterParent;
-        Font = new Font("Segoe UI", 10);
-        BackColor = Color.FromArgb(241, 248, 245);
-        ForeColor = Color.FromArgb(12, 68, 61);
-        var title = new Label { Text = "NGỌC MAI    /    TỒN KHO", Font = new Font("Segoe UI", 16, FontStyle.Bold) };
-        title.SetBounds(24, 18, 390, 38);
-        filter.SetBounds(24, 66, 340, 32);
-        summary.Location = new Point(385, 69);
-        grid.SetBounds(24, 114, 922, 544);
-        grid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        grid.ColumnHeadersDefaultCellStyle.BackColor = ForeColor;
-        grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
-        grid.DefaultCellStyle.SelectionBackColor = Color.Teal;
-        grid.AlternatingRowsDefaultCellStyle.BackColor = BackColor;
-        grid.RowTemplate.Height = 33;
-        foreach (var (key, label, width) in new[] {
-            ("Barcode","Mã hàng",100), ("ProductName","Sản phẩm",280),
-            ("GroupName","Nhóm hàng",230), ("Price","Giá bán (đ)",140), ("StockQuantity","Tồn kho",110) })
-            grid.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = key, HeaderText = label,
-                Width = width, SortMode = DataGridViewColumnSortMode.NotSortable });
-        grid.Columns[3].DefaultCellStyle.Format = "N0";
-        grid.Columns[4].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-        Controls.AddRange(new Control[] { title, filter, summary, grid });
-        filter.TextChanged += (_, _) => ShowItems();
-        Shown += async (_, _) =>
+        var close = NgocMaiUi.Action("Đóng");
+        close.Click += (_, _) => Close();
+        var page = NgocMaiUi.Page(this, "Tồn kho", close);
+
+        NgocMaiUi.StyleGrid(grid);
+        NgocMaiUi.AddColumn(grid, nameof(Item.Barcode), "Mã hàng", 12, 90);
+        NgocMaiUi.AddColumn(grid, nameof(Item.ProductName), "Sản phẩm", 32, 165, wrap: true);
+        NgocMaiUi.AddColumn(grid, nameof(Item.GroupName), "Nhóm hàng", 22, 125, wrap: true);
+        NgocMaiUi.AddColumn(grid, nameof(Item.Price), "Giá bán (₫)", 14, 100, "N0", rightAlign: true);
+        NgocMaiUi.AddColumn(grid, nameof(Item.StockQuantity), "Tồn kho", 10, 78, "N0", rightAlign: true);
+        NgocMaiUi.AddColumn(grid, nameof(Item.Status), "Trạng thái", 10, 90);
+        grid.CellFormatting += (_, e) =>
         {
-            try
+            if (e.RowIndex >= 0 && grid.Columns[e.ColumnIndex].Name == nameof(Item.Status)
+                && grid.Rows[e.RowIndex].DataBoundItem is Item { IsLowStock: true } && e.CellStyle is not null)
             {
-                items = await ApiClientService.Client.GetFromJsonAsync<List<Item>>("products") ?? [];
-                if (!IsDisposed) ShowItems();
+                e.CellStyle.ForeColor = Color.FromArgb(120, 72, 22);
+                e.CellStyle.BackColor = Color.FromArgb(250, 242, 224);
             }
-            catch (Exception ex) { MessageBox.Show("Không thể tải kho. " + ex.Message); }
         };
+
+        var content = NgocMaiUi.Stack();
+        content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        NgocMaiUi.AddRow(content, NgocMaiUi.SearchBar(filter, null, reload), SizeType.Absolute, 44);
+        lowOnly.Margin = new Padding(0, 2, 0, 0);
+        NgocMaiUi.AddRow(content, lowOnly, SizeType.Absolute, 31);
+        NgocMaiUi.AddRow(content, grid, SizeType.Percent, 100);
+        summary.Anchor = AnchorStyles.Left;
+        NgocMaiUi.AddRow(content, summary, SizeType.Absolute, 34);
+        NgocMaiUi.AddRow(page, NgocMaiUi.Card(content), SizeType.Percent, 100);
+        NgocMaiUi.Attach(this, page);
+
+        filter.TextChanged += (_, _) => ShowItems();
+        lowOnly.CheckedChanged += (_, _) => ShowItems();
+        reload.Click += async (_, _) => await LoadItemsAsync();
+        Shown += async (_, _) => await LoadItemsAsync();
+    }
+
+    private async Task LoadItemsAsync()
+    {
+        reload.Enabled = false;
+        summary.Text = "Đang tải tồn kho…";
+        try
+        {
+            items = await ApiClientService.Client.GetFromJsonAsync<List<Item>>("products") ?? [];
+            if (!IsDisposed) ShowItems();
+        }
+        catch (Exception)
+        {
+            if (!IsDisposed) summary.Text = "Không tải được tồn kho. Kiểm tra API rồi bấm Tải lại.";
+        }
+        finally
+        {
+            if (!IsDisposed) reload.Enabled = true;
+        }
     }
 
     private void ShowItems()
     {
-        var results = items.Where(i => $"{i.Barcode} {i.ProductName} {i.GroupName}"
-            .Contains(filter.Text.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
+        string query = filter.Text.Trim();
+        var results = items.Where(item => (!lowOnly.Checked || item.IsLowStock)
+            && $"{item.Barcode} {item.ProductName} {item.GroupName}"
+                .Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
         grid.DataSource = results;
-        summary.Text = $"{results.Count} mặt hàng    •    Tổng tồn {results.Sum(i => i.StockQuantity)}    •    Dưới 10 đơn vị được tô vàng";
-        foreach (DataGridViewRow row in grid.Rows)
-            if (row.DataBoundItem is Item { StockQuantity: < 10 })
-                row.DefaultCellStyle.BackColor = Color.FromArgb(255, 239, 194);
+        grid.ClearSelection();
+        summary.Text = results.Count == 0
+            ? "Không có mặt hàng phù hợp."
+            : $"{results.Count} mặt hàng   ·   {results.Count(item => item.IsLowStock)} sắp hết (tồn ≤ 20)";
     }
 }

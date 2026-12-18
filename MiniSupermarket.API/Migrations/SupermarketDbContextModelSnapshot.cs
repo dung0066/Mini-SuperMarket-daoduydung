@@ -469,7 +469,7 @@ namespace MiniSupermarket.API.Migrations
                             FinalAmount = 82000m,
                             OrderCode = "NM20261005-001",
                             RewardPoints = 8,
-                            TotalItems = 3
+                            TotalItems = 2
                         },
                         new
                         {
@@ -721,6 +721,51 @@ namespace MiniSupermarket.API.Migrations
                             ProductId = 20,
                             Quantity = 1,
                             UnitPrice = 58000m
+                        },
+                        new
+                        {
+                            OrderDetailId = -19,
+                            LineTotal = 38000m,
+                            OrderId = 11,
+                            ProductId = 11,
+                            Quantity = 4,
+                            UnitPrice = 9500m
+                        },
+                        new
+                        {
+                            OrderDetailId = -20,
+                            LineTotal = 55000m,
+                            OrderId = 12,
+                            ProductId = 14,
+                            Quantity = 1,
+                            UnitPrice = 55000m
+                        },
+                        new
+                        {
+                            OrderDetailId = -21,
+                            LineTotal = 6000m,
+                            OrderId = 12,
+                            ProductId = 3,
+                            Quantity = 1,
+                            UnitPrice = 6000m
+                        },
+                        new
+                        {
+                            OrderDetailId = -22,
+                            LineTotal = 48000m,
+                            OrderId = 13,
+                            ProductId = 19,
+                            Quantity = 2,
+                            UnitPrice = 24000m
+                        },
+                        new
+                        {
+                            OrderDetailId = -23,
+                            LineTotal = 17000m,
+                            OrderId = 15,
+                            ProductId = 9,
+                            Quantity = 2,
+                            UnitPrice = 8500m
                         });
                 });
 
@@ -986,7 +1031,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 1,
                             FullName = "Đào Duy Dũng (Chủ tiệm Ngọc Mai)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJD1LEvEc7Lr8b1LLY214GK+qi5BAVrH/zhYAYXqmbw0Nb1Z2o0543CkHOI5gRJNGA==",
                             Role = "Admin",
                             Username = "admin"
                         },
@@ -995,7 +1040,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 2,
                             FullName = "Nguyễn Ngọc Mai (Thu ngân ca sáng)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEBMlEHt1w65Qx9CwiVSCYuBQBYv7ZFDOKaD5iWPFcyjvfA5GMaD8Z+L1i+1PXnQ1lg==",
                             Role = "Cashier",
                             Username = "cashier"
                         },
@@ -1004,7 +1049,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 3,
                             FullName = "Trần Minh Quân (Quản lý cửa hàng)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEGmE38zuceOEnR298ROjVFzLCmzgTdp/GAgVrtSYM+GGbbBiKsV8D2jW4Lkc6PUFmw==",
                             Role = "Admin",
                             Username = "manager01"
                         },
@@ -1013,7 +1058,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 4,
                             FullName = "Lê Thị Thu Hà (Thu ngân ca chiều)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHuJX6CuTrUbg+OFRPkgPgvlZ/cA4bYGZ1HnzNEwkt4KinCiMSTFY9gJsHla4Qd4wQ==",
                             Role = "Cashier",
                             Username = "cashier02"
                         },
@@ -1022,7 +1067,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 5,
                             FullName = "Phạm Gia Bảo (Thu ngân ca tối)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAENgpVZUqE8Ep9grhW2g0qYKquOmXwl4vcBTC9BoeDbHPBAYXlBaK9NQIoKVudjhJog==",
                             Role = "Cashier",
                             Username = "cashier03"
                         },
@@ -1031,7 +1076,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 6,
                             FullName = "Hoàng Yến Nhi (Thu ngân cuối tuần)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEKH7c7741L85srB5VF+/+t3KFD94oY6bFEyi1B7l/8Bh9gTzjXfVevFCgEhKyK3RgA==",
                             Role = "Cashier",
                             Username = "cashier04"
                         },
@@ -1040,7 +1085,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 7,
                             FullName = "Vũ Quốc Huy (Thu ngân quầy 2)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEAlhp/UDtxkanzYOTA0opca56f9dLvDyCfuSKp1dzSzllI3rVwCU3Is3F7TVtHI0Yw==",
                             Role = "Cashier",
                             Username = "cashier05"
                         },
@@ -1049,7 +1094,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 8,
                             FullName = "Đỗ Thảo Vy (Thu ngân quầy 2)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEBqgMMTbBOEmiyJ0KAE/aHcvwN2/JQWg0dM0tsbJflSbCrX6dLEjV2q5IS87QsfISQ==",
                             Role = "Cashier",
                             Username = "cashier06"
                         },
@@ -1058,7 +1103,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 9,
                             FullName = "Ngô Đức Anh (Thu ngân bán thời gian)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEBkLksPcKB1VM7tGxifUs7L+YvWwry88Y4p93Yj4CsRhvSzy+A8PELL0FsdgU8YRBA==",
                             Role = "Cashier",
                             Username = "cashier07"
                         },
@@ -1067,7 +1112,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 10,
                             FullName = "Bùi Thanh Trúc (Thu ngân bán thời gian)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPcB6RSjHVBZ+qu521dgtyDAK+79cNPyJnsxVgmk26CQjl1QC328IsozQQqJvlAUdw==",
                             Role = "Cashier",
                             Username = "cashier08"
                         },
@@ -1076,7 +1121,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 11,
                             FullName = "Mai Phương Thảo (Hỗ trợ quầy POS)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEMcSFWjVHHKsZJkDt5aQ/fD9GZLYreD4ujfvPeC8DANaTQRDQA02OK5bKj6jnFldow==",
                             Role = "Cashier",
                             Username = "cashier09"
                         },
@@ -1085,7 +1130,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 12,
                             FullName = "Đặng Văn Hùng (Thủ kho Ngọc Mai)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEFkIoFbw0Xs6Ck5cd3jzQlfG4JvQTuX0xsY02sHmyvJqtpFjWKnpiL+kOC3el2Y9Yg==",
                             Role = "Warehouse",
                             Username = "warehouse01"
                         },
@@ -1094,7 +1139,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 13,
                             FullName = "Trương Minh Khôi (Nhân viên nhập kho)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJRHpJxXSaYFAN0PmvvHy1g02IlVfV4iIxGJCRkXP5lvimPQQVJC3OQQEnmR1pY3eg==",
                             Role = "Warehouse",
                             Username = "warehouse02"
                         },
@@ -1103,7 +1148,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 14,
                             FullName = "Lý Hải Đăng (Nhân viên kiểm kê kho)",
                             IsActive = true,
-                            PasswordHash = "123456",
+                            PasswordHash = "AQAAAAIAAYagAAAAEBU0XHQj30JNWdf1lutSGiUQJ5VGyqVthBS6Q/bJLT49Wy+3F6A3bn+dCJ9b4QEklg==",
                             Role = "Warehouse",
                             Username = "warehouse03"
                         },
@@ -1112,7 +1157,7 @@ namespace MiniSupermarket.API.Migrations
                             UserId = 15,
                             FullName = "Hồ Minh Tâm (Nhân viên đã nghỉ việc)",
                             IsActive = false,
-                            PasswordHash = "lock@123",
+                            PasswordHash = "AQAAAAIAAYagAAAAELXH/YfPOcCKhVSIWYXfLO3ZFZeFjbnoPAAajZbYIKiqTjTs6a3z0iTHeYNIozbN1g==",
                             Role = "Cashier",
                             Username = "staff_lock"
                         });

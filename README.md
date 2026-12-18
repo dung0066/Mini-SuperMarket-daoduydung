@@ -28,7 +28,8 @@ Dự án gồm 2 project độc lập trong cùng một Solution:
 Mini-SuperMarket-daoduydung/
 ├── MiniSupermarket.API/             # Backend Web API
 │   ├── Data/                        # SupermarketDbContext (EF Core)
-│   ├── Migrations/                  # InitialCreateDatabase, AddCustomersTable, AlignCategoryDescription, InitFullDatabaseWithSeedData
+│   ├── Sql/                         # NgocMai.sql và KiemTra.sql
+│   ├── Migrations/                  # InitialCreateDatabase, AddCustomersTable, AlignCategoryDescription, InitFullDatabaseWithSeedData, CompleteNgocMaiSeedData
 │   ├── Models/
 │   │   ├── User.cs                  # Nhân viên & phân quyền
 │   │   ├── Category.cs              # Nhóm hàng
@@ -40,23 +41,24 @@ Mini-SuperMarket-daoduydung/
 │   │   ├── AuthController.cs        # Đăng nhập JWT
 │   │   ├── CategoriesController.cs  # CRUD + tìm kiếm (SQL Server)
 │   │   ├── ProductsController.cs    # Tra cứu tồn kho (SQL Server)
+│   │   ├── OrdersController.cs      # Đọc hóa đơn và chi tiết
 │   │   └── CustomersController.cs   # CRUD + trùng SĐT (SQL Server)
 │   └── Program.cs                   # Cấu hình DI, EF Core, JWT, Swagger
 ├── MiniSupermarket.WinForms/        # Frontend WinForms
 │   ├── FormLogin.cs                 # Form đăng nhập JWT
 │   ├── FormCategoryManagement.cs    # Form nhóm hàng
 │   ├── FormCustomerManagement.cs    # Form khách hàng
-│   └── FormStock.cs                 # Form tra cứu tồn kho
-├── Chay-Buoi-3.cmd                  # Script build, migrate và chạy nhanh
-├── NgocMai.sql                      # Script tạo database mẫu trên SSMS
-├── KiemTra.sql                      # Script đối chiếu dữ liệu trong SSMS
+│   ├── FormStock.cs                 # Form tra cứu tồn kho
+│   └── FormOrders.cs                # Form xem hóa đơn
+├── Mini-SuperMarket-daoduydung.sln       # Mở bằng Visual Studio
+├── Mini-SuperMarket-daoduydung.slnLaunch # Chạy đồng thời API và WinForms
 └── README.md                        # Mô tả dự án
 ```
 
 ---
 
 ## 🔌 4. Danh sách API
-**Base URL:** `https://localhost:7122/api`
+**Base URL:** `https://localhost:7248/api`
 
 | Method | Endpoint | Mô tả |
 |---|---|---|
@@ -91,11 +93,10 @@ Mini-SuperMarket-daoduydung/
 ## ▶️ 5. Hướng dẫn Chạy chương trình
 **Yêu cầu:** Windows 10/11, Visual Studio 2022+ (workload *ASP.NET and web development* + *.NET desktop development*), .NET 8 SDK, SQL Server Express.
 
-1. Giải nén và mở `Mini-SuperMarket-daoduydung.slnx` bằng Visual Studio.
-2. Chuột phải Solution → **Configure Startup Projects** → **Multiple startup projects**: đặt `MiniSupermarket.API` và `MiniSupermarket.WinForms` đều là **Start** (API đứng trước).
-3. Chọn profile **https** cho API, nhấn **F5**.
-4. Swagger: https://localhost:7122/swagger
-5. Đợi Swagger mở, rồi đăng nhập trên WinForms bằng `admin` hoặc `cashier`, cùng mật khẩu thực hành `123456`. Từ màn hình danh mục, bấm **Quản lý khách hàng**. Đóng ứng dụng và mở lại để đổi tài khoản.
+1. Giải nén và mở `Mini-SuperMarket-daoduydung.sln` bằng Visual Studio.
+2. Trên thanh chạy, chọn cấu hình **Ngọc Mai**, rồi nhấn **F5** để mở API và WinForms. Nếu Visual Studio chưa hiện cấu hình, vào **Configure Startup Projects** và đặt cả hai project là **Start**, với API đứng trước.
+3. API dùng HTTPS tại `https://localhost:7248/swagger` và chuẩn bị database trước khi nhận yêu cầu. Đợi Swagger mở rồi đăng nhập bằng `admin` hoặc `cashier`, mật khẩu `123456`.
+4. Từ màn hình **Nhóm hàng**, mở **Khách hàng**, **Tồn kho** hoặc **Hóa đơn** theo quyền được cấp.
 
 Nếu đổi cổng HTTPS, sửa BaseAddress trong `MiniSupermarket.WinForms/SessionManager.cs` cho khớp profile API.
 
@@ -109,7 +110,7 @@ Nếu đổi cổng HTTPS, sửa BaseAddress trong `MiniSupermarket.WinForms/Ses
 
 ### Nghiệm thu bằng Swagger
 
-Mở `https://localhost:7122/swagger`. Với mỗi tài khoản, gọi `POST /api/auth/login` bằng JSON như `{"username":"cashier","password":"123456"}`. Sao chép giá trị `token`, bấm **Authorize** và dán riêng chuỗi token. Swagger tự thêm tiền tố Bearer. Để đổi tài khoản, bấm **Authorize → Logout**, rồi nhập token mới.
+Mở `https://localhost:7248/swagger`. Với mỗi tài khoản, gọi `POST /api/auth/login` bằng JSON như `{"username":"cashier","password":"123456"}`. Sao chép giá trị `token`, bấm **Authorize** và dán riêng chuỗi token. Swagger tự thêm tiền tố Bearer. Để đổi tài khoản, bấm **Authorize → Logout**, rồi nhập token mới.
 
 | Trạng thái | Thao tác | Kết quả |
 |---|---|---|
@@ -120,7 +121,8 @@ Mở `https://localhost:7122/swagger`. Với mỗi tài khoản, gọi `POST /ap
 | Cashier | POST /api/customers với dữ liệu sai bên dưới | 400 và lỗi theo từng trường |
 | Cashier | DELETE /api/customers/1 | 403 |
 | Admin | GET /api/categories/admin-dashboard và GET /api/categories/staff-pos | 200 |
-| Admin | DELETE /api/customers/1 khi khách số 1 còn tồn tại | 204 |
+| Admin | DELETE /api/customers/1 khi khách có hóa đơn | 409 |
+| Admin | DELETE /api/customers/{id} với khách thử chưa có hóa đơn | 204 |
 
 Dữ liệu thử lỗi 400:
 
@@ -128,16 +130,16 @@ Dữ liệu thử lỗi 400:
 {"customerName":"Khách kiểm thử","phoneNumber":"12345","rewardPoints":-10}
 ```
 
-Quy tắc cho cả thêm và sửa khách hàng: tên bắt buộc dài 2–100 ký tự, số điện thoại bắt buộc gồm 10 chữ số bắt đầu bằng 0, địa chỉ tối đa 250 ký tự, điểm tích lũy từ 0 đến 1.000.000. Số điện thoại hợp lệ nhưng trùng khách khác trả về 409.
+Quy tắc cho cả thêm và sửa khách hàng: tên bắt buộc dài 2–100 ký tự, số điện thoại bắt buộc gồm 10 chữ số bắt đầu bằng 0, địa chỉ tối đa 200 ký tự, điểm tích lũy từ 0 đến 1.000.000. Số điện thoại hợp lệ nhưng trùng khách khác trả về 409.
 
 ### Nghiệm thu trên WinForms
 
-1. Đăng nhập bằng Cashier. Mở danh sách khách, thêm một khách có số điện thoại mới, sửa điểm rồi tìm lại theo số điện thoại. Kiểm tra nút **Xóa (Chỉ Admin)** vẫn bị khóa sau khi tải và tìm kiếm.
-2. Mở lại WinForms, đăng nhập bằng Admin. Tìm khách vừa tạo, chọn dòng và xóa. Tải lại danh sách để xác nhận.
+1. Đăng nhập bằng Cashier. Mở danh sách khách, thêm một khách có số điện thoại mới, sửa điểm rồi tìm lại theo số điện thoại. Kiểm tra nút **Xóa** vẫn bị khóa sau khi tải và tìm kiếm.
+2. Bấm **Đổi tài khoản** rồi đăng nhập bằng Admin. Tìm khách vừa tạo, chọn dòng và xóa. Tải lại danh sách để xác nhận.
 
 ---
 
-## Buổi 3 – SQL Server, EF Core Code-First và Tra cứu tồn kho
+## Buổi 3 – SQL Server, EF Core Code-First, tồn kho và hóa đơn
 
 Buổi 3 chuyển toàn bộ dữ liệu phân hệ Nhóm hàng (`Categories`) và Khách hàng (`Customers`) từ bộ nhớ tạm (RAM) sang lưu trữ bền vững trên **SQL Server** bằng **Entity Framework Core Code-First** (`SupermarketDbContext`, LINQ và `async/await`), đồng thời bổ sung màn hình **Tra cứu tồn kho** (`FormStock` và `ProductsController`).
 
@@ -149,20 +151,18 @@ Buổi 3 chuyển toàn bộ dữ liệu phân hệ Nhóm hàng (`Categories`) v
   * `Products` (20 sản phẩm `NM0001`–`NM0020`, kèm thuộc tính `IsLowStock => StockQuantity <= 20`) — Unique Index trên `Barcode`.
   * `Customers` (15 khách hàng thân thiết) — Unique Index trên `PhoneNumber`.
   * `Orders` (15 hóa đơn bán lẻ `NM20261001-001`–`NM20261007-002`) — Unique Index trên `OrderCode`.
-  * `OrderDetails` (18 dòng chi tiết hóa đơn liên kết `Orders` và `Products`).
-* **Các Migration:** `InitialCreateDatabase`, `AddCustomersTable`, `AlignCategoryDescription`, và `InitFullDatabaseWithSeedData`.
+  * `OrderDetails` (23 dòng chi tiết hóa đơn liên kết `Orders` và `Products`).
+* **Các Migration:** `InitialCreateDatabase`, `AddCustomersTable`, `AlignCategoryDescription`, `InitFullDatabaseWithSeedData` và `CompleteNgocMaiSeedData`. Migration cuối bổ sung chi tiết cho 4 hóa đơn, chỉnh số món của 1 hóa đơn và chuyển mật khẩu mẫu sang dạng băm.
 * **Bài tập mở rộng:**
   * `GET /api/products/with-category`: trả về danh sách sản phẩm kèm `CategoryName` bằng `.Include(p => p.Category)` và `.AsNoTracking()`.
   * Thuộc tính `IsLowStock` trong `Models/Product.cs` cảnh báo các mặt hàng có tồn kho `<= 20`.
 * **JWT Secret:** Đọc từ `JwtSettings` (có thể truyền qua biến môi trường `JwtSettings__Secret` tối thiểu 32 byte; nếu để trống API tự sinh khóa tạm mỗi lần chạy để tránh lộ khóa lên GitHub).
 
-### 2. Hướng dẫn chạy nhanh Buổi 3
-* **Cách 1 (Tự động):** Chạy file **`Chay-Buoi-3.cmd`** để build cả 2 project, tự động áp dụng các migration còn thiếu và khởi động API (`https://localhost:7122/swagger`) cùng WinForms.
-* **Cách 2 (Thủ công trong Visual Studio):**
-  1. Mở `Mini-SuperMarket-daoduydung.slnx`, đặt `MiniSupermarket.API` làm Startup Project và Default Project trong Package Manager Console.
-  2. Chạy lệnh `Update-Database` một lần để tạo database (hoặc mở file `NgocMai.sql` trong SSMS và chạy thay cho `Update-Database` — chỉ chọn 1 trong 2 cách).
-  3. Chạy API bằng profile `https`, sau đó chạy WinForms và đăng nhập bằng `admin` hoặc `cashier` (mật khẩu `123456`).
-* **Kiểm tra dữ liệu trong SSMS:** Kết nối `localhost\SQLEXPRESS` bằng Windows Authentication, mở `KiemTra.sql` và nhấn **F5** để đối chiếu đủ 6 bảng (`15` nhân viên, `15` nhóm hàng, `20` sản phẩm, `15` khách hàng, `15` hóa đơn, `18` chi tiết hóa đơn) và lịch sử migration.
+### 2. Chạy trong Visual Studio
+
+Mở `Mini-SuperMarket-daoduydung.sln`, chọn **Ngọc Mai** và nhấn **F5**. Nếu máy đã có database, dùng lại `DefaultConnection` từ bản đã chạy trong `MiniSupermarket.API/appsettings.json`. API sẽ áp dụng các migration còn thiếu khi chạy bằng cấu hình HTTPS của dự án.
+
+Để đối chiếu dữ liệu trên SSMS, mở `MiniSupermarket.API/Sql/KiemTra.sql` và chạy truy vấn. File `MiniSupermarket.API/Sql/NgocMai.sql` phục vụ cách tạo hoặc cập nhật database qua SSMS.
 
 ### 3. Nghiệm thu Buổi 3
 * **Swagger:**
@@ -171,8 +171,10 @@ Buổi 3 chuyển toàn bộ dữ liệu phân hệ Nhóm hàng (`Categories`) v
   * `GET /api/products` và `GET /api/products/with-category` trả về 20 sản phẩm mẫu (`NM0001`–`NM0020`) kèm tên danh mục và cờ `isLowStock`.
   * `GET /api/customers` trả về 15 khách mẫu; thử `POST` (`{"customerName":"Khách thử","phoneNumber":"0900000012"}`), tìm kiếm `GET /search?keyword=...`, cập nhật điểm/hạng và kiểm tra trùng SĐT trả `409`. Chỉ `Admin` được xóa khách (khách đã có hóa đơn trả `409`).
 * **WinForms:**
-  * Mở nút **Xem tồn kho** để lọc sản phẩm theo tên, nhóm hàng hoặc mã nội bộ (các dòng có tồn kho dưới 10 đơn vị được tô màu vàng cảnh báo).
-  * Thêm và sửa một nhóm hàng trống cùng một khách hàng thử, chạy `KiemTra.sql` trong SSMS, tắt rồi mở lại cả API và WinForms để xác nhận dữ liệu bền vững, sau đó xóa dữ liệu thử và đối chiếu lại.
+  * Mở **Tồn kho** để tìm sản phẩm theo tên, nhóm hàng hoặc mã. Chọn **Chỉ hàng sắp hết** để lọc tồn kho từ 20 đơn vị trở xuống.
+  * Mở **Hóa đơn**, chọn một dòng rồi bấm **Xem chi tiết**. Kiểm tra số món, thành tiền và điểm thưởng ngay trong cửa sổ. `GET /api/orders` và `GET /api/orders/{id}` phục vụ màn hình này cho Admin và Cashier.
+  * Trong `MiniSupermarket.API/Sql/KiemTra.sql`, truy vấn cuối đối chiếu số lượng và thành tiền. Kết quả rỗng khi toàn bộ hóa đơn khớp.
+  * Thêm và sửa một nhóm hàng trống cùng một khách hàng thử, chạy `MiniSupermarket.API/Sql/KiemTra.sql` trong SSMS, tắt rồi mở lại cả API và WinForms để xác nhận dữ liệu bền vững, sau đó xóa dữ liệu thử và đối chiếu lại.
 
 ---
 

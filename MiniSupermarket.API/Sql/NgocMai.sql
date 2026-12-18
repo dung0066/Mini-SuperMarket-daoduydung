@@ -1,4 +1,4 @@
-USE [master];
+﻿USE [master];
 GO
 IF DB_ID(N'DaoDuyDungMiniSupermarketDb') IS NULL
     EXEC(N'CREATE DATABASE [DaoDuyDungMiniSupermarketDb]');
@@ -793,6 +793,216 @@ IF NOT EXISTS (
 BEGIN
     INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
     VALUES (N'20261212040529_InitFullDatabaseWithSeedData', N'8.0.22');
+END;
+GO
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'OrderDetailId', N'LineTotal', N'OrderId', N'ProductId', N'Quantity', N'UnitPrice') AND [object_id] = OBJECT_ID(N'[OrderDetails]'))
+        SET IDENTITY_INSERT [OrderDetails] ON;
+    EXEC(N'INSERT INTO [OrderDetails] ([OrderDetailId], [LineTotal], [OrderId], [ProductId], [Quantity], [UnitPrice])
+    VALUES (-23, 17000.0, 15, 9, 2, 8500.0),
+    (-22, 48000.0, 13, 19, 2, 24000.0),
+    (-21, 6000.0, 12, 3, 1, 6000.0),
+    (-20, 55000.0, 12, 14, 1, 55000.0),
+    (-19, 38000.0, 11, 11, 4, 9500.0)');
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'OrderDetailId', N'LineTotal', N'OrderId', N'ProductId', N'Quantity', N'UnitPrice') AND [object_id] = OBJECT_ID(N'[OrderDetails]'))
+        SET IDENTITY_INSERT [OrderDetails] OFF;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Orders] SET [TotalItems] = 2
+    WHERE [OrderId] = 10;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEJD1LEvEc7Lr8b1LLY214GK+qi5BAVrH/zhYAYXqmbw0Nb1Z2o0543CkHOI5gRJNGA==''
+    WHERE [UserId] = 1;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEBMlEHt1w65Qx9CwiVSCYuBQBYv7ZFDOKaD5iWPFcyjvfA5GMaD8Z+L1i+1PXnQ1lg==''
+    WHERE [UserId] = 2;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEGmE38zuceOEnR298ROjVFzLCmzgTdp/GAgVrtSYM+GGbbBiKsV8D2jW4Lkc6PUFmw==''
+    WHERE [UserId] = 3;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEHuJX6CuTrUbg+OFRPkgPgvlZ/cA4bYGZ1HnzNEwkt4KinCiMSTFY9gJsHla4Qd4wQ==''
+    WHERE [UserId] = 4;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAENgpVZUqE8Ep9grhW2g0qYKquOmXwl4vcBTC9BoeDbHPBAYXlBaK9NQIoKVudjhJog==''
+    WHERE [UserId] = 5;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEKH7c7741L85srB5VF+/+t3KFD94oY6bFEyi1B7l/8Bh9gTzjXfVevFCgEhKyK3RgA==''
+    WHERE [UserId] = 6;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEAlhp/UDtxkanzYOTA0opca56f9dLvDyCfuSKp1dzSzllI3rVwCU3Is3F7TVtHI0Yw==''
+    WHERE [UserId] = 7;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEBqgMMTbBOEmiyJ0KAE/aHcvwN2/JQWg0dM0tsbJflSbCrX6dLEjV2q5IS87QsfISQ==''
+    WHERE [UserId] = 8;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEBkLksPcKB1VM7tGxifUs7L+YvWwry88Y4p93Yj4CsRhvSzy+A8PELL0FsdgU8YRBA==''
+    WHERE [UserId] = 9;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEPcB6RSjHVBZ+qu521dgtyDAK+79cNPyJnsxVgmk26CQjl1QC328IsozQQqJvlAUdw==''
+    WHERE [UserId] = 10;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEMcSFWjVHHKsZJkDt5aQ/fD9GZLYreD4ujfvPeC8DANaTQRDQA02OK5bKj6jnFldow==''
+    WHERE [UserId] = 11;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEFkIoFbw0Xs6Ck5cd3jzQlfG4JvQTuX0xsY02sHmyvJqtpFjWKnpiL+kOC3el2Y9Yg==''
+    WHERE [UserId] = 12;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEJRHpJxXSaYFAN0PmvvHy1g02IlVfV4iIxGJCRkXP5lvimPQQVJC3OQQEnmR1pY3eg==''
+    WHERE [UserId] = 13;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAEBU0XHQj30JNWdf1lutSGiUQJ5VGyqVthBS6Q/bJLT49Wy+3F6A3bn+dCJ9b4QEklg==''
+    WHERE [UserId] = 14;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    EXEC(N'UPDATE [Users] SET [PasswordHash] = N''AQAAAAIAAYagAAAAELXH/YfPOcCKhVSIWYXfLO3ZFZeFjbnoPAAajZbYIKiqTjTs6a3z0iTHeYNIozbN1g==''
+    WHERE [UserId] = 15;
+    SELECT @@ROWCOUNT');
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218160623_CompleteNgocMaiSeedData'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261218160623_CompleteNgocMaiSeedData', N'8.0.22');
 END;
 GO
 

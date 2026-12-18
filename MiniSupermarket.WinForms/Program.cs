@@ -1,20 +1,25 @@
+namespace MiniSupermarket.WinForms;
 
-namespace MiniSupermarket.WinForms
+static class Program
 {
-    static class Program
+    [STAThread]
+    static void Main()
     {
-        /// <summary>
-        /// Điểm khởi chạy chính của ứng dụng WinForms.
-        /// </summary>
-        [STAThread]
-        static void Main()
+        ApplicationConfiguration.Initialize();
+        while (true)
         {
-            // Khởi tạo cấu hình ứng dụng Windows Forms
-            ApplicationConfiguration.Initialize();
+            using (var login = new FormLogin())
+            {
+                if (login.ShowDialog() != DialogResult.OK)
+                    return;
+            }
 
-            using var login = new FormLogin();
-            if (login.ShowDialog() == DialogResult.OK)
-                Application.Run(new FormCategoryManagement());
+            using var main = new FormCategoryManagement();
+            Application.Run(main);
+            ApiClientService.Logout();
+
+            if (!main.ChangeAccountRequested)
+                return;
         }
     }
 }

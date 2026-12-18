@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using MiniSupermarket.API.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using MiniSupermarket.API.Models;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Security.Cryptography;
@@ -34,6 +36,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         ClockSkew = TimeSpan.Zero
     });
 builder.Services.AddAuthorization();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -52,12 +55,17 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
-if (args.Contains("--setup-db"))
+var setupOnly = args.Contains("--setup-db");
+var prepareOnLaunch = app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("NgocMai:PrepareDatabase");
+if (setupOnly || prepareOnLaunch)
 {
     using var scope = app.Services.CreateScope();
-    await scope.ServiceProvider.GetRequiredService<SupermarketDbContext>().Database.MigrateAsync();
+    var db = scope.ServiceProvider.GetRequiredService<SupermarketDbContext>();
+    await db.Database.MigrateAsync();
+    await DemoAccountUpgrade.UpgradeLegacyPasswordsAsync(
+        db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>());
     Console.WriteLine("Ngọc Mai • Cơ sở dữ liệu đã sẵn sàng.");
-    return;
+    if (setupOnly) return;
 }
 if (app.Environment.IsDevelopment())
 {
@@ -67,5 +75,10 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapGet("/api/status", () => Results.Ok(new
+{
+    service = "ngoc-mai-desktop",
+    protocol = 2
+})).ExcludeFromDescription();
 app.MapControllers();
 app.Run();

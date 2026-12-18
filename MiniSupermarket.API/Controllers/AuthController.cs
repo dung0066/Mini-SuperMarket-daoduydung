@@ -1,6 +1,8 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using MiniSupermarket.API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -10,20 +12,24 @@ namespace MiniSupermarket.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController(SupermarketDbContext db, SymmetricSecurityKey signingKey, IConfiguration config) : ControllerBase
+public class AuthController(
+    SupermarketDbContext db,
+    SymmetricSecurityKey signingKey,
+    IConfiguration config,
+    IPasswordHasher<User> passwordHasher) : ControllerBase
 {
     [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequestDto request)
     {
         var user = await db.Users.AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Username == request.Username && u.PasswordHash == request.Password);
+            .FirstOrDefaultAsync(u => u.Username == request.Username);
 
-        if (user is null)
+        if (user is null || !VerifyPassword(user, request.Password))
             return Unauthorized(new { success = false, message = "Sai tài khoản hoặc mật khẩu!" });
 
         if (!user.IsActive)
-            return Unauthorized(new { success = false, message = "Tài khoản nhân viên này đã bị khóa!" });
+            return Unauthorized(new { success = false, code = "account_locked", message = "Tài khoản nhân viên này đã bị khóa!" });
 
         var jwt = new JwtSecurityToken(
             config["JwtSettings:Issuer"],
@@ -43,6 +49,19 @@ public class AuthController(SupermarketDbContext db, SymmetricSecurityKey signin
             role = user.Role,
             fullName = user.FullName
         });
+    }
+
+    private bool VerifyPassword(User user, string password)
+    {
+        try
+        {
+            return passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password)
+                != PasswordVerificationResult.Failed;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 }
 

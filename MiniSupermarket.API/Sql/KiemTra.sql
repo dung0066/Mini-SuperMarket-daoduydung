@@ -20,7 +20,7 @@ ORDER BY TABLE_NAME, ORDINAL_POSITION;
 SELECT * FROM dbo.__EFMigrationsHistory;
 
 -- Xem dữ liệu từng bảng của Tiệm Tạp hóa Ngọc Mai
-SELECT * FROM dbo.Users ORDER BY UserId;
+SELECT UserId, Username, FullName, Role, IsActive FROM dbo.Users ORDER BY UserId;
 SELECT * FROM dbo.Categories ORDER BY CategoryId;
 SELECT p.ProductId, p.Barcode, p.ProductName, c.CategoryName, p.Price, p.StockQuantity,
        CASE WHEN p.StockQuantity <= 20 THEN N'Sắp hết hàng' ELSE N'Ổn định' END AS TrangThaiKho
@@ -29,3 +29,18 @@ ORDER BY p.ProductId;
 SELECT * FROM dbo.Customers ORDER BY CustomerId;
 SELECT * FROM dbo.Orders ORDER BY OrderId;
 SELECT * FROM dbo.OrderDetails ORDER BY OrderDetailId;
+
+-- Kết quả rỗng khi tất cả hóa đơn có đủ dòng hàng và số liệu khớp.
+SELECT o.OrderCode,
+       o.TotalItems AS SoMonTrenHoaDon,
+       COALESCE(SUM(d.Quantity), 0) AS SoMonTuChiTiet,
+       o.FinalAmount AS TongTienTrenHoaDon,
+       COALESCE(SUM(d.LineTotal), 0) AS TongTienTuChiTiet
+FROM dbo.Orders AS o
+LEFT JOIN dbo.OrderDetails AS d ON d.OrderId = o.OrderId
+GROUP BY o.OrderCode, o.TotalItems, o.FinalAmount
+HAVING COUNT(d.OrderDetailId) = 0
+    OR SUM(d.Quantity) <> o.TotalItems
+    OR SUM(d.LineTotal) <> o.FinalAmount
+    OR SUM(CASE WHEN d.LineTotal <> d.Quantity * d.UnitPrice THEN 1 ELSE 0 END) > 0
+ORDER BY o.OrderCode;

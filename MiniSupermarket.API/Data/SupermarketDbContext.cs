@@ -62,21 +62,21 @@ public class SupermarketDbContext(DbContextOptions<SupermarketDbContext> options
 
         // 1. BẢNG USERS (15 nhân viên: Admin, Cashier, Warehouse)
         model.Entity<User>().HasData(
-            new User { UserId = 1, Username = "admin", PasswordHash = "123456", FullName = "Đào Duy Dũng (Chủ tiệm Ngọc Mai)", Role = "Admin", IsActive = true },
-            new User { UserId = 2, Username = "cashier", PasswordHash = "123456", FullName = "Nguyễn Ngọc Mai (Thu ngân ca sáng)", Role = "Cashier", IsActive = true },
-            new User { UserId = 3, Username = "manager01", PasswordHash = "123456", FullName = "Trần Minh Quân (Quản lý cửa hàng)", Role = "Admin", IsActive = true },
-            new User { UserId = 4, Username = "cashier02", PasswordHash = "123456", FullName = "Lê Thị Thu Hà (Thu ngân ca chiều)", Role = "Cashier", IsActive = true },
-            new User { UserId = 5, Username = "cashier03", PasswordHash = "123456", FullName = "Phạm Gia Bảo (Thu ngân ca tối)", Role = "Cashier", IsActive = true },
-            new User { UserId = 6, Username = "cashier04", PasswordHash = "123456", FullName = "Hoàng Yến Nhi (Thu ngân cuối tuần)", Role = "Cashier", IsActive = true },
-            new User { UserId = 7, Username = "cashier05", PasswordHash = "123456", FullName = "Vũ Quốc Huy (Thu ngân quầy 2)", Role = "Cashier", IsActive = true },
-            new User { UserId = 8, Username = "cashier06", PasswordHash = "123456", FullName = "Đỗ Thảo Vy (Thu ngân quầy 2)", Role = "Cashier", IsActive = true },
-            new User { UserId = 9, Username = "cashier07", PasswordHash = "123456", FullName = "Ngô Đức Anh (Thu ngân bán thời gian)", Role = "Cashier", IsActive = true },
-            new User { UserId = 10, Username = "cashier08", PasswordHash = "123456", FullName = "Bùi Thanh Trúc (Thu ngân bán thời gian)", Role = "Cashier", IsActive = true },
-            new User { UserId = 11, Username = "cashier09", PasswordHash = "123456", FullName = "Mai Phương Thảo (Hỗ trợ quầy POS)", Role = "Cashier", IsActive = true },
-            new User { UserId = 12, Username = "warehouse01", PasswordHash = "123456", FullName = "Đặng Văn Hùng (Thủ kho Ngọc Mai)", Role = "Warehouse", IsActive = true },
-            new User { UserId = 13, Username = "warehouse02", PasswordHash = "123456", FullName = "Trương Minh Khôi (Nhân viên nhập kho)", Role = "Warehouse", IsActive = true },
-            new User { UserId = 14, Username = "warehouse03", PasswordHash = "123456", FullName = "Lý Hải Đăng (Nhân viên kiểm kê kho)", Role = "Warehouse", IsActive = true },
-            new User { UserId = 15, Username = "staff_lock", PasswordHash = "lock@123", FullName = "Hồ Minh Tâm (Nhân viên đã nghỉ việc)", Role = "Cashier", IsActive = false }
+            new User { UserId = 1, Username = "admin", PasswordHash = "AQAAAAIAAYagAAAAEJD1LEvEc7Lr8b1LLY214GK+qi5BAVrH/zhYAYXqmbw0Nb1Z2o0543CkHOI5gRJNGA==", FullName = "Đào Duy Dũng (Chủ tiệm Ngọc Mai)", Role = "Admin", IsActive = true },
+            new User { UserId = 2, Username = "cashier", PasswordHash = "AQAAAAIAAYagAAAAEBMlEHt1w65Qx9CwiVSCYuBQBYv7ZFDOKaD5iWPFcyjvfA5GMaD8Z+L1i+1PXnQ1lg==", FullName = "Nguyễn Ngọc Mai (Thu ngân ca sáng)", Role = "Cashier", IsActive = true },
+            new User { UserId = 3, Username = "manager01", PasswordHash = "AQAAAAIAAYagAAAAEGmE38zuceOEnR298ROjVFzLCmzgTdp/GAgVrtSYM+GGbbBiKsV8D2jW4Lkc6PUFmw==", FullName = "Trần Minh Quân (Quản lý cửa hàng)", Role = "Admin", IsActive = true },
+            new User { UserId = 4, Username = "cashier02", PasswordHash = "AQAAAAIAAYagAAAAEHuJX6CuTrUbg+OFRPkgPgvlZ/cA4bYGZ1HnzNEwkt4KinCiMSTFY9gJsHla4Qd4wQ==", FullName = "Lê Thị Thu Hà (Thu ngân ca chiều)", Role = "Cashier", IsActive = true },
+            new User { UserId = 5, Username = "cashier03", PasswordHash = "AQAAAAIAAYagAAAAENgpVZUqE8Ep9grhW2g0qYKquOmXwl4vcBTC9BoeDbHPBAYXlBaK9NQIoKVudjhJog==", FullName = "Phạm Gia Bảo (Thu ngân ca tối)", Role = "Cashier", IsActive = true },
+            new User { UserId = 6, Username = "cashier04", PasswordHash = "AQAAAAIAAYagAAAAEKH7c7741L85srB5VF+/+t3KFD94oY6bFEyi1B7l/8Bh9gTzjXfVevFCgEhKyK3RgA==", FullName = "Hoàng Yến Nhi (Thu ngân cuối tuần)", Role = "Cashier", IsActive = true },
+            new User { UserId = 7, Username = "cashier05", PasswordHash = "AQAAAAIAAYagAAAAEAlhp/UDtxkanzYOTA0opca56f9dLvDyCfuSKp1dzSzllI3rVwCU3Is3F7TVtHI0Yw==", FullName = "Vũ Quốc Huy (Thu ngân quầy 2)", Role = "Cashier", IsActive = true },
+            new User { UserId = 8, Username = "cashier06", PasswordHash = "AQAAAAIAAYagAAAAEBqgMMTbBOEmiyJ0KAE/aHcvwN2/JQWg0dM0tsbJflSbCrX6dLEjV2q5IS87QsfISQ==", FullName = "Đỗ Thảo Vy (Thu ngân quầy 2)", Role = "Cashier", IsActive = true },
+            new User { UserId = 9, Username = "cashier07", PasswordHash = "AQAAAAIAAYagAAAAEBkLksPcKB1VM7tGxifUs7L+YvWwry88Y4p93Yj4CsRhvSzy+A8PELL0FsdgU8YRBA==", FullName = "Ngô Đức Anh (Thu ngân bán thời gian)", Role = "Cashier", IsActive = true },
+            new User { UserId = 10, Username = "cashier08", PasswordHash = "AQAAAAIAAYagAAAAEPcB6RSjHVBZ+qu521dgtyDAK+79cNPyJnsxVgmk26CQjl1QC328IsozQQqJvlAUdw==", FullName = "Bùi Thanh Trúc (Thu ngân bán thời gian)", Role = "Cashier", IsActive = true },
+            new User { UserId = 11, Username = "cashier09", PasswordHash = "AQAAAAIAAYagAAAAEMcSFWjVHHKsZJkDt5aQ/fD9GZLYreD4ujfvPeC8DANaTQRDQA02OK5bKj6jnFldow==", FullName = "Mai Phương Thảo (Hỗ trợ quầy POS)", Role = "Cashier", IsActive = true },
+            new User { UserId = 12, Username = "warehouse01", PasswordHash = "AQAAAAIAAYagAAAAEFkIoFbw0Xs6Ck5cd3jzQlfG4JvQTuX0xsY02sHmyvJqtpFjWKnpiL+kOC3el2Y9Yg==", FullName = "Đặng Văn Hùng (Thủ kho Ngọc Mai)", Role = "Warehouse", IsActive = true },
+            new User { UserId = 13, Username = "warehouse02", PasswordHash = "AQAAAAIAAYagAAAAEJRHpJxXSaYFAN0PmvvHy1g02IlVfV4iIxGJCRkXP5lvimPQQVJC3OQQEnmR1pY3eg==", FullName = "Trương Minh Khôi (Nhân viên nhập kho)", Role = "Warehouse", IsActive = true },
+            new User { UserId = 14, Username = "warehouse03", PasswordHash = "AQAAAAIAAYagAAAAEBU0XHQj30JNWdf1lutSGiUQJ5VGyqVthBS6Q/bJLT49Wy+3F6A3bn+dCJ9b4QEklg==", FullName = "Lý Hải Đăng (Nhân viên kiểm kê kho)", Role = "Warehouse", IsActive = true },
+            new User { UserId = 15, Username = "staff_lock", PasswordHash = "AQAAAAIAAYagAAAAELXH/YfPOcCKhVSIWYXfLO3ZFZeFjbnoPAAajZbYIKiqTjTs6a3z0iTHeYNIozbN1g==", FullName = "Hồ Minh Tâm (Nhân viên đã nghỉ việc)", Role = "Cashier", IsActive = false }
         );
 
         // 2. BẢNG CATEGORIES (15 nhóm hàng tạp hóa Ngọc Mai)
@@ -152,7 +152,7 @@ public class SupermarketDbContext(DbContextOptions<SupermarketDbContext> options
             new Order { OrderId = 7, OrderCode = "NM20261003-002", CreatedDate = new DateTime(2026, 10, 3, 16, 40, 0), CustomerId = 7, CashierUsername = "cashier04", TotalItems = 5, FinalAmount = 25000m, RewardPoints = 2 },
             new Order { OrderId = 8, OrderCode = "NM20261004-001", CreatedDate = new DateTime(2026, 10, 4, 9, 5, 0), CustomerId = 8, CashierUsername = "cashier04", TotalItems = 2, FinalAmount = 73000m, RewardPoints = 7 },
             new Order { OrderId = 9, OrderCode = "NM20261004-002", CreatedDate = new DateTime(2026, 10, 4, 13, 30, 0), CustomerId = 9, CashierUsername = "cashier05", TotalItems = 3, FinalAmount = 23000m, RewardPoints = 2 },
-            new Order { OrderId = 10, OrderCode = "NM20261005-001", CreatedDate = new DateTime(2026, 10, 5, 10, 50, 0), CustomerId = 10, CashierUsername = "cashier05", TotalItems = 3, FinalAmount = 82000m, RewardPoints = 8 },
+            new Order { OrderId = 10, OrderCode = "NM20261005-001", CreatedDate = new DateTime(2026, 10, 5, 10, 50, 0), CustomerId = 10, CashierUsername = "cashier05", TotalItems = 2, FinalAmount = 82000m, RewardPoints = 8 },
             new Order { OrderId = 11, OrderCode = "NM20261005-002", CreatedDate = new DateTime(2026, 10, 5, 17, 15, 0), CustomerId = 11, CashierUsername = "cashier06", TotalItems = 4, FinalAmount = 38000m, RewardPoints = 3 },
             new Order { OrderId = 12, OrderCode = "NM20261006-001", CreatedDate = new DateTime(2026, 10, 6, 8, 20, 0), CustomerId = 12, CashierUsername = "cashier06", TotalItems = 2, FinalAmount = 61000m, RewardPoints = 6 },
             new Order { OrderId = 13, OrderCode = "NM20261006-002", CreatedDate = new DateTime(2026, 10, 6, 15, 0, 0), CustomerId = 13, CashierUsername = "cashier07", TotalItems = 2, FinalAmount = 48000m, RewardPoints = 4 },
@@ -160,7 +160,7 @@ public class SupermarketDbContext(DbContextOptions<SupermarketDbContext> options
             new Order { OrderId = 15, OrderCode = "NM20261007-002", CreatedDate = new DateTime(2026, 10, 7, 18, 45, 0), CustomerId = 15, CashierUsername = "cashier", TotalItems = 2, FinalAmount = 17000m, RewardPoints = 1 }
         );
 
-        // 6. BẢNG ORDERDETAILS (18 dòng chi tiết khớp giá và số lượng với Orders & Products)
+        // 6. BẢNG ORDERDETAILS (23 dòng chi tiết khớp giá và số lượng của cả 15 hóa đơn)
         orderDetails.HasData(
             // Đơn 1: 1 Oreo (16k) + 1 Coca (11k) + 1 Vinamilk (8k) = 35k
             new OrderDetail { OrderDetailId = 1, OrderId = 1, ProductId = 1, Quantity = 1, UnitPrice = 16000m, LineTotal = 16000m },
@@ -190,7 +190,17 @@ public class SupermarketDbContext(DbContextOptions<SupermarketDbContext> options
             new OrderDetail { OrderDetailId = 16, OrderId = 10, ProductId = 20, Quantity = 1, UnitPrice = 58000m, LineTotal = 58000m },
             new OrderDetail { OrderDetailId = 17, OrderId = 10, ProductId = 19, Quantity = 1, UnitPrice = 24000m, LineTotal = 24000m },
             // Đơn 14: 1 Cà phê G7 (58k) = 58k
-            new OrderDetail { OrderDetailId = 18, OrderId = 14, ProductId = 20, Quantity = 1, UnitPrice = 58000m, LineTotal = 58000m }
+            new OrderDetail { OrderDetailId = 18, OrderId = 14, ProductId = 20, Quantity = 1, UnitPrice = 58000m, LineTotal = 58000m },
+            // Các dòng bổ sung dùng ID âm để tránh trùng với các ID tự tăng đã có.
+            // Đơn 11: 4 Mì Omachi (9.5k) = 38k
+            new OrderDetail { OrderDetailId = -19, OrderId = 11, ProductId = 11, Quantity = 4, UnitPrice = 9500m, LineTotal = 38000m },
+            // Đơn 12: 1 Dầu Tường An (55k) + 1 Snack O'Star (6k) = 61k
+            new OrderDetail { OrderDetailId = -20, OrderId = 12, ProductId = 14, Quantity = 1, UnitPrice = 55000m, LineTotal = 55000m },
+            new OrderDetail { OrderDetailId = -21, OrderId = 12, ProductId = 3, Quantity = 1, UnitPrice = 6000m, LineTotal = 6000m },
+            // Đơn 13: 2 Khăn giấy Pulppy (24k) = 48k
+            new OrderDetail { OrderDetailId = -22, OrderId = 13, ProductId = 19, Quantity = 2, UnitPrice = 24000m, LineTotal = 48000m },
+            // Đơn 15: 2 Milo (8.5k) = 17k
+            new OrderDetail { OrderDetailId = -23, OrderId = 15, ProductId = 9, Quantity = 2, UnitPrice = 8500m, LineTotal = 17000m }
         );
     }
 }

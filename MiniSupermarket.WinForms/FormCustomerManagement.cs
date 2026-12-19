@@ -8,9 +8,26 @@ namespace MiniSupermarket.WinForms
         public FormCustomerManagement()
         {
             InitializeComponent();
-            Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
-            btnDelete.Enabled = SessionManager.CurrentRole == "Admin";
-            if (!btnDelete.Enabled) btnDelete.Text = "Xóa (Chỉ Admin)";
+            StartPosition = FormStartPosition.CenterParent;
+            txtAddress.MaxLength = 200;
+            txtCustomerName.MaxLength = 100;
+            txtKeyword.PlaceholderText = "Tên hoặc số điện thoại";
+            txtAddress.Multiline = true;
+            txtAddress.ScrollBars = ScrollBars.Vertical;
+            NgocMaiUi.StyleButton(btnNavigate, "Về nhóm hàng");
+            Button[] navigation = NgocMaiUi.Embedded ? Array.Empty<Button>() : new[] { btnNavigate };
+            NgocMaiUi.Management(this, "Khách hàng", "Danh sách khách hàng", dgvCustomers, txtKeyword,
+                lblStatus, btnSearch, btnLoad, btnAdd, btnUpdate, btnDelete, () =>
+                {
+                    ClearInputs();
+                    dgvCustomers.ClearSelection();
+                    txtCustomerName.Focus();
+                }, navigation,
+                ("Mã khách", txtCustomerId), ("Họ và tên", txtCustomerName),
+                ("Số điện thoại", txtPhoneNumber), ("Địa chỉ", txtAddress),
+                ("Điểm tích lũy", txtRewardPoints), ("Hạng thành viên", cboMembershipRank));
+            ConfigureColumns();
+            SetBusy(false);
             cboMembershipRank.SelectedIndex = 0;
             txtRewardPoints.Text = "0";
             Load += async (_, _) => await LoadDataAsync();
@@ -20,6 +37,7 @@ namespace MiniSupermarket.WinForms
             btnDelete.Click += async (_, _) => await DeleteAsync();
             btnSearch.Click += async (_, _) => await SearchAsync();
             txtKeyword.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; btnSearch.PerformClick(); } };
+            dgvCustomers.CellEnter += Grid_CellClick;
             dgvCustomers.CellClick += Grid_CellClick;
             btnNavigate.Click += (_, _) => Close();
         }
@@ -33,35 +51,27 @@ namespace MiniSupermarket.WinForms
                 SetBusy(true);
                 var rows = await ApiClientService.Client.GetFromJsonAsync<List<CustomerDto>>(route) ?? new List<CustomerDto>();
                 dgvCustomers.DataSource = rows;
-                ConfigureColumns();
                 dgvCustomers.ClearSelection();
+                ClearInputs();
                 lblStatus.Text = $"{rows.Count} khách hàng";
             }
             catch (Exception ex)
             {
-                ShowError("Không thể kết nối API tại https://localhost:7122.\n" + ex.Message);
+                lblStatus.Text = "Tải dữ liệu thất bại";
+                ShowError($"Không thể kết nối API tại {ApiClientService.Client.BaseAddress}.\n{ex.Message}");
             }
             finally { SetBusy(false); }
         }
 
         private void ConfigureColumns()
         {
-            var headers = new Dictionary<string, (string, float)>
-            {
-                ["CustomerId"] = ("Mã KH", 14),
-                ["CustomerName"] = ("Họ và tên", 28),
-                ["PhoneNumber"] = ("Số điện thoại", 23),
-                ["Address"] = ("Địa chỉ", 32),
-                ["RewardPoints"] = ("Điểm", 14),
-                ["MembershipRank"] = ("Hạng", 19)
-            };
-            foreach (var item in headers)
-            {
-                if (!dgvCustomers.Columns.Contains(item.Key)) continue;
-                var column = dgvCustomers.Columns[item.Key]!;
-                column.HeaderText = item.Value.Item1;
-                column.FillWeight = item.Value.Item2;
-            }
+            dgvCustomers.AutoGenerateColumns = false;
+            NgocMaiUi.AddColumn(dgvCustomers, nameof(CustomerDto.CustomerId), "Mã", 8, 45);
+            NgocMaiUi.AddColumn(dgvCustomers, nameof(CustomerDto.CustomerName), "Họ và tên", 23, 100, wrap: true);
+            NgocMaiUi.AddColumn(dgvCustomers, nameof(CustomerDto.PhoneNumber), "SĐT", 17, 96);
+            NgocMaiUi.AddColumn(dgvCustomers, nameof(CustomerDto.Address), "Địa chỉ", 26, 100, wrap: true);
+            NgocMaiUi.AddColumn(dgvCustomers, nameof(CustomerDto.RewardPoints), "Điểm", 10, 51, "N0", rightAlign: true);
+            NgocMaiUi.AddColumn(dgvCustomers, nameof(CustomerDto.MembershipRank), "Hạng", 16, 64, wrap: true);
         }
 
         private void Grid_CellClick(object? sender, DataGridViewCellEventArgs e)
@@ -109,7 +119,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var response = await ApiClientService.Client.PostAsJsonAsync("customers", RequestBody(0, points));
+                using var response = await ApiClientService.Client.PostAsJsonAsync("customers", RequestBody(0, points));
                 if (!response.IsSuccessStatusCode) { await ShowApiError(response); return; }
                 ClearInputs();
                 await LoadDataAsync();
@@ -126,7 +136,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var response = await ApiClientService.Client.PutAsJsonAsync($"customers/{id}", RequestBody(id, points));
+                using var response = await ApiClientService.Client.PutAsJsonAsync($"customers/{id}", RequestBody(id, points));
                 if (!response.IsSuccessStatusCode) { await ShowApiError(response); return; }
                 ClearInputs();
                 await LoadDataAsync();
@@ -143,7 +153,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var response = await ApiClientService.Client.DeleteAsync($"customers/{id}");
+                using var response = await ApiClientService.Client.DeleteAsync($"customers/{id}");
                 if (!response.IsSuccessStatusCode) { await ShowApiError(response); return; }
                 ClearInputs();
                 await LoadDataAsync();

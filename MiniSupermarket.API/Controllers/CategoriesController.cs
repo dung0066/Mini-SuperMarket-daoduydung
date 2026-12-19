@@ -1,4 +1,6 @@
-﻿
+using Microsoft.EntityFrameworkCore;
+using MiniSupermarket.API.Data;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
@@ -8,7 +10,7 @@ namespace MiniSupermarket.API.Controllers
     [Route("api/[controller]")]
     [Authorize]
     [ApiController]
-    public class CategoriesController : ControllerBase
+    public class CategoriesController(SupermarketDbContext db) : ControllerBase
     {
         [HttpGet("admin-dashboard")]
         [Authorize(Roles = "Admin")]
@@ -18,28 +20,16 @@ namespace MiniSupermarket.API.Controllers
         [Authorize(Roles = "Admin,Cashier")]
         public IActionResult GetStaffPos() => Ok(new { message = "Màn hình POS sẵn sàng phục vụ." });
 
-        // Du lieu mau luu tam trong RAM
-        private static readonly List<Category> _categories = new()
-        {
-            new Category { CategoryId = 1, CategoryName = "Bánh kẹo & Đồ ăn vặt", Description = "Snack, bánh quy, kẹo dẻo" },
-            new Category { CategoryId = 2, CategoryName = "Nước giải khát & Trà", Description = "Nước ngọt, nước khoáng, trà" },
-            new Category { CategoryId = 3, CategoryName = "Sữa & Sản phẩm từ sữa", Description = "Sữa tươi, sữa chua, phô mai" },
-            new Category { CategoryId = 4, CategoryName = "Mì gói & Thực phẩm ăn liền", Description = "Mì ăn liền, phở khô, cháo gói" },
-            new Category { CategoryId = 5, CategoryName = "Gia vị & Dầu ăn", Description = "Nước mắm, hạt nêm, dầu thực vật" }
-        };
-
-        // GET: Lay tat ca danh muc
         [HttpGet]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll()
         {
-            return Ok(_categories);
+            return Ok(await db.Categories.AsNoTracking().OrderBy(c => c.CategoryId).ToListAsync());
         }
 
-        // GET: Lay danh muc theo ID
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
-            var cat = _categories.FirstOrDefault(c => c.CategoryId == id);
+            var cat = await db.Categories.FindAsync(id);
 
             if (cat == null)
                 return NotFound(new { message = "Không tìm thấy nhóm hàng!" });
@@ -47,65 +37,71 @@ namespace MiniSupermarket.API.Controllers
             return Ok(cat);
         }
 
-        // GET: Tim kiem theo tu khoa
         [HttpGet("search")]
-        public IActionResult Search([FromQuery] string keyword)
+        public async Task<IActionResult> Search([FromQuery] string keyword)
         {
             if (string.IsNullOrWhiteSpace(keyword))
                 return BadRequest(new { message = "Vui lòng nhập từ khóa!" });
 
-            var result = _categories
+            var result = await db.Categories.AsNoTracking()
                 .Where(c => c.CategoryName.Contains(
-                    keyword, StringComparison.OrdinalIgnoreCase))
-                .ToList();
+                    keyword))
+                .ToListAsync();
 
             return Ok(result);
         }
 
-        // POST: Them danh muc
         [HttpPost]
-        public IActionResult Create([FromBody] Category newCat)
+        public async Task<IActionResult> Create([FromBody] Category newCat)
         {
             if (string.IsNullOrWhiteSpace(newCat.CategoryName))
                 return BadRequest(new { message = "Tên không được trống!" });
 
-            newCat.CategoryId = _categories.Count > 0
-                ? _categories.Max(c => c.CategoryId) + 1 : 1;
+            if (await db.Categories.AnyAsync(c => c.CategoryName == newCat.CategoryName))
+                return Conflict(new { message = "Tên nhóm hàng này đã tồn tại!" });
 
-            _categories.Add(newCat);
+            newCat.CategoryId = 0;
 
+            db.Categories.Add(newCat);
+
+            await db.SaveChangesAsync();
             return CreatedAtAction(
                 nameof(GetById),
                 new { id = newCat.CategoryId },
                 newCat);
         }
 
-        // PUT: Cap nhat danh muc
         [HttpPut("{id}")]
-        public IActionResult Update(int id, [FromBody] Category updateCat)
+        public async Task<IActionResult> Update(int id, [FromBody] Category updateCat)
         {
-            var cat = _categories.FirstOrDefault(c => c.CategoryId == id);
+            var cat = await db.Categories.FindAsync(id);
 
             if (cat == null)
                 return NotFound(new { message = "Không tìm thấy nhóm hàng cần sửa!" });
 
+            if (await db.Categories.AnyAsync(c => c.CategoryId != id && c.CategoryName == updateCat.CategoryName))
+                return Conflict(new { message = "Tên nhóm hàng này đã tồn tại!" });
+
             cat.CategoryName = updateCat.CategoryName;
             cat.Description = updateCat.Description;
 
+            await db.SaveChangesAsync();
             return NoContent();
         }
 
-        // DELETE: Xoa danh muc
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var cat = _categories.FirstOrDefault(c => c.CategoryId == id);
+            var cat = await db.Categories.FindAsync(id);
 
             if (cat == null)
                 return NotFound(new { message = "Không tìm thấy nhóm hàng cần xóa!" });
 
-            _categories.Remove(cat);
+            if (await db.Products.AnyAsync(p => p.CategoryId == id))
+                return Conflict(new { message = "Nhóm còn sản phẩm. Hãy chuyển sản phẩm trước khi xóa." });
+            db.Categories.Remove(cat);
 
+            await db.SaveChangesAsync();
             return NoContent();
         }
     }

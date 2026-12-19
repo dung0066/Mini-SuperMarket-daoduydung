@@ -1,6 +1,24 @@
-@MiniSupermarket.API_HostAddress = http://localhost:5163
+@api = https://localhost:7122/api
+@token = DAN_TOKEN_VAO_DAY
 
-GET {{MiniSupermarket.API_HostAddress}}/weatherforecast/
-Accept: application/json
+### Đăng nhập rồi chép giá trị token vào biến ở trên
+POST {{api}}/auth/login
+Content-Type: application/json
 
-###
+{"username":"admin","password":"123456"}
+
+### Nhóm hàng
+GET {{api}}/categories
+Authorization: Bearer {{token}}
+
+### Danh sách tồn kho
+GET {{api}}/products
+Authorization: Bearer {{token}}
+
+### Khách hàng
+GET {{api}}/customers
+Authorization: Bearer {{token}}
+
+### Tìm theo số điện thoại
+GET {{api}}/customers/search?keyword=0901122334
+Authorization: Bearer {{token}}

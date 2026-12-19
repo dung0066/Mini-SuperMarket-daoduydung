@@ -8,6 +8,25 @@ namespace MiniSupermarket.WinForms
         public FormCategoryManagement()
         {
             InitializeComponent();
+            txtCategoryName.MaxLength = 100;
+            txtDescription.MaxLength = 255;
+            txtDescription.Multiline = true;
+            txtDescription.ScrollBars = ScrollBars.Vertical;
+            txtKeyword.PlaceholderText = "Tên hoặc mô tả nhóm hàng";
+
+            // Điều hướng do FormMainShell đảm nhiệm nên form con không còn nút riêng.
+            Button[] navigation = [];
+
+            NgocMaiUi.Management(this, "Nhóm hàng", "Danh sách nhóm hàng", dgvCategories, txtKeyword,
+                lblStatus, btnSearch, btnLoad, btnAdd, btnUpdate, btnDelete, () =>
+                {
+                    ClearInputs();
+                    dgvCategories.ClearSelection();
+                    txtCategoryName.Focus();
+                }, navigation,
+                ("Mã nhóm", txtId), ("Tên nhóm hàng", txtCategoryName), ("Mô tả", txtDescription));
+
+            SetupColumns();
             Load += async (_, _) => await LoadDataAsync();
             btnLoad.Click += async (_, _) => await LoadDataAsync();
             btnAdd.Click += async (_, _) => await AddAsync();
@@ -15,14 +34,8 @@ namespace MiniSupermarket.WinForms
             btnDelete.Click += async (_, _) => await DeleteAsync();
             btnSearch.Click += async (_, _) => await SearchAsync();
             txtKeyword.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; btnSearch.PerformClick(); } };
+            dgvCategories.CellEnter += Grid_CellClick;
             dgvCategories.CellClick += Grid_CellClick;
-            btnNavigate.Click += (_, _) =>
-            {
-                Hide();
-                using var form = new FormCustomerManagement();
-                form.ShowDialog();
-                Show();
-            };
         }
 
         private async Task LoadDataAsync()
@@ -37,34 +50,24 @@ namespace MiniSupermarket.WinForms
                 SetBusy(true);
                 var data = await ApiClientService.Client.GetFromJsonAsync<List<CategoryDto>>(route) ?? new List<CategoryDto>();
                 dgvCategories.DataSource = data;
-                SetupColumns();
                 lblStatus.Text = $"{data.Count} danh mục";
                 dgvCategories.ClearSelection();
+                ClearInputs();
             }
             catch (Exception ex)
             {
-                ShowError("Không thể tải dữ liệu. Kiểm tra API đã chạy tại https://localhost:7122 hay chưa.\n" + ex.Message);
+                lblStatus.Text = "Tải dữ liệu thất bại";
+                ShowError($"Không thể tải dữ liệu từ {ApiClientService.Client.BaseAddress}.\n{ex.Message}");
             }
             finally { SetBusy(false); }
         }
 
         private void SetupColumns()
         {
-            if (dgvCategories.Columns.Contains("CategoryId"))
-            {
-                dgvCategories.Columns["CategoryId"]!.HeaderText = "Mã danh mục";
-                dgvCategories.Columns["CategoryId"]!.FillWeight = 18;
-            }
-            if (dgvCategories.Columns.Contains("CategoryName"))
-            {
-                dgvCategories.Columns["CategoryName"]!.HeaderText = "Tên danh mục";
-                dgvCategories.Columns["CategoryName"]!.FillWeight = 44;
-            }
-            if (dgvCategories.Columns.Contains("Description"))
-            {
-                dgvCategories.Columns["Description"]!.HeaderText = "Mô tả";
-                dgvCategories.Columns["Description"]!.FillWeight = 55;
-            }
+            dgvCategories.AutoGenerateColumns = false;
+            NgocMaiUi.AddColumn(dgvCategories, nameof(CategoryDto.CategoryId), "Mã", 9, 53);
+            NgocMaiUi.AddColumn(dgvCategories, nameof(CategoryDto.CategoryName), "Tên nhóm hàng", 36, 141, wrap: true);
+            NgocMaiUi.AddColumn(dgvCategories, nameof(CategoryDto.Description), "Mô tả", 55, 145, wrap: true);
         }
 
         private void Grid_CellClick(object? sender, DataGridViewCellEventArgs e)
@@ -90,7 +93,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var result = await ApiClientService.Client.PostAsJsonAsync("categories", new
+                using var result = await ApiClientService.Client.PostAsJsonAsync("categories", new
                 {
                     CategoryName = txtCategoryName.Text.Trim(),
                     Description = txtDescription.Text.Trim()
@@ -115,7 +118,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var result = await ApiClientService.Client.PutAsJsonAsync($"categories/{id}", new
+                using var result = await ApiClientService.Client.PutAsJsonAsync($"categories/{id}", new
                 {
                     CategoryId = id,
                     CategoryName = txtCategoryName.Text.Trim(),
@@ -142,7 +145,7 @@ namespace MiniSupermarket.WinForms
             try
             {
                 SetBusy(true);
-                var result = await ApiClientService.Client.DeleteAsync($"categories/{id}");
+                using var result = await ApiClientService.Client.DeleteAsync($"categories/{id}");
                 if (!result.IsSuccessStatusCode) { await ShowApiError(result); return; }
                 ClearInputs();
                 await LoadDataAsync();

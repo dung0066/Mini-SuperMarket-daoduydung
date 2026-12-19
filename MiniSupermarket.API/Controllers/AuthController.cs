@@ -1,33 +1,67 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using MiniSupermarket.API.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using MiniSupermarket.API.Data;
 
 namespace MiniSupermarket.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController(SymmetricSecurityKey signingKey) : ControllerBase
+public class AuthController(
+    SupermarketDbContext db,
+    SymmetricSecurityKey signingKey,
+    IConfiguration config,
+    IPasswordHasher<User> passwordHasher) : ControllerBase
 {
     [AllowAnonymous]
     [HttpPost("login")]
-    public IActionResult Login(LoginRequestDto request)
+    public async Task<IActionResult> Login(LoginRequestDto request)
     {
-        var role = (request.Username, request.Password) switch
-        {
-            ("admin", "123456") => "Admin",
-            ("cashier", "123456") => "Cashier",
-            _ => null
-        };
-        if (role is null)
+        var user = await db.Users.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Username == request.Username);
+
+        if (user is null || !VerifyPassword(user, request.Password))
             return Unauthorized(new { success = false, message = "Sai tài khoản hoặc mật khẩu!" });
 
-        var jwt = new JwtSecurityToken("MiniSupermarket.API", "MiniSupermarket.Client",
-            new[] { new Claim(ClaimTypes.Name, request.Username), new Claim(ClaimTypes.Role, role) },
+        if (!user.IsActive)
+            return Unauthorized(new { success = false, code = "account_locked", message = "Tài khoản nhân viên này đã bị khóa!" });
+
+        var jwt = new JwtSecurityToken(
+            config["JwtSettings:Issuer"],
+            config["JwtSettings:Audience"],
+            new[]
+            {
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.Role, user.Role)
+            },
             expires: DateTime.UtcNow.AddHours(2),
             signingCredentials: new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256));
-        return Ok(new { success = true, token = new JwtSecurityTokenHandler().WriteToken(jwt), role });
+
+        return Ok(new
+        {
+            success = true,
+            token = new JwtSecurityTokenHandler().WriteToken(jwt),
+            role = user.Role,
+            fullName = user.FullName
+        });
+    }
+
+    private bool VerifyPassword(User user, string password)
+    {
+        try
+        {
+            return passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password)
+                != PasswordVerificationResult.Failed;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 }
 

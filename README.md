@@ -1,7 +1,7 @@
 # 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
 
 > **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)  
-> **Bài thực hành:** Buổi 1–4 – CRUD, JWT phân quyền, SQL Server & EF Core Code-First, WinForms Shell & RBAC  
+> **Bài thực hành:** Buổi 1–5 – CRUD, JWT phân quyền, SQL Server & EF Core Code-First, WinForms Shell & RBAC, ADO.NET, Stored Procedure & `SqlTransaction` (ACID)  
 > **Sinh viên thực hiện:** Đào Duy Dũng  
 > **MSSV:** 2124110162
 
@@ -93,7 +93,16 @@ Mini-SuperMarket-daoduydung/
 | POST | `/users` | Tạo tài khoản mới, mật khẩu được băm (chỉ Admin) |
 | PUT | `/users/{id}/reset-password` | Đặt lại mật khẩu, mặc định `123456` (chỉ Admin) |
 | PUT | `/users/{id}/toggle-lock` | Khóa / mở khóa tài khoản (chỉ Admin) |
-| GET | `/reports/quick?date=yyyy-MM-dd` | Số hóa đơn, doanh thu, mặt hàng bán chạy nhất (chỉ Admin) |
+| GET | `/reports/quick?date=yyyy-MM-dd` | Số hóa đơn, doanh thu, mặt hàng bán chạy nhất (chỉ Admin, Buổi 4) |
+| GET | `/ado-products/barcode/{barcode}` | Tra cứu mã vạch siêu tốc bằng `SqlDataReader` (Buổi 5 – Tiết 2) |
+| GET | `/ado-products/disconnected-cache` | Tải danh sách lưu đệm trên RAM bằng `SqlDataAdapter` + `DataTable` (Buổi 5 – Tiết 2) |
+| GET | `/ado-products/filter-stock?minStock=50` | Cảnh báo sản phẩm tồn kho thấp bằng `SqlDataReader` (Buổi 5 – Bài 2.1) |
+| GET | `/ado-products/count-by-category` | Đếm sản phẩm theo từng nhóm danh mục bằng `DataTable` (Buổi 5 – Bài 2.2) |
+| GET | `/reports/revenue-by-cashier` | Gọi Stored Procedure `sp_GetRevenueByCashier` (Buổi 5 – Tiết 3) |
+| GET | `/reports/revenue-by-date-range` | Gọi Stored Procedure `sp_GetRevenueByDateRange` theo khoảng ngày (Buổi 5 – Bài 3.1) |
+| GET | `/reports/top-5-selling-products` | Gọi Stored Procedure `sp_GetTop5SellingProducts` (Buổi 5 – Bài 3.2) |
+| POST | `/checkout` | Thanh toán POS đa bảng bọc `SqlTransaction` chuẩn ACID (Buổi 5 – Tiết 5) |
+| DELETE | `/checkout/cancel/{orderId}` | Hủy hóa đơn & hoàn trả tồn kho, trừ điểm thưởng trong `SqlTransaction` (Buổi 5 – Mở rộng) |
 
 **Mã trả về:** `200/201/204` thành công · `400` thiếu/sai dữ liệu · `401` chưa đăng nhập · `403` không đủ quyền · `404` không tìm thấy · `409` trùng SĐT hoặc nhóm đang chứa sản phẩm.
 
@@ -265,6 +274,23 @@ Mật khẩu mẫu: `123456`. Form đăng nhập có sẵn 3 nút điền nhanh 
 5. Swagger: `GET /api/users` bằng token Cashier → `403`; `GET /api/reports/quick` bằng token Warehouse → `403`.
 
 > Khi thanh toán không nhập SĐT, hóa đơn được gán cho khách “Khách vãng lai” (SĐT `0000000000`), API tự tạo ở lần bán đầu tiên.
+
+---
+
+## Buổi 5 – ADO.NET nâng cao, Stored Procedure & Giao dịch POS Checkout (`SqlTransaction`)
+
+Buổi 5 bổ sung tầng truy xuất dữ liệu **ADO.NET thuần (`Microsoft.Data.SqlClient`)**, **Stored Procedure** trên SQL Server (`DaoDuyDungMiniSupermarketDb`) và **Giao dịch đa bảng chuẩn ACID (`SqlTransaction`)** cho Tiệm Tạp hóa Ngọc Mai:
+
+* **Tiết 2 – `AdoProductController` (`api/ado-products`):**
+  * `GET /api/ado-products/barcode/{barcode}`: Connected Mode (`SqlDataReader`), dùng `SqlParameter` chống SQL Injection, phản hồi tức thì (<100ms). Thử với `NM0001` → `200 OK`; nhập mã không tồn tại (`999999999999`) → `404 Not Found`.
+  * `GET /api/ado-products/disconnected-cache`: Disconnected Mode (`SqlDataAdapter.Fill` đổ vào `DataTable` trên RAM).
+  * Mở rộng: `GET /api/ado-products/filter-stock?minStock=50` và `GET /api/ado-products/count-by-category`.
+* **Tiết 3 – Stored Procedure & `ReportsController` (`api/Reports`):**
+  * Script SQL lưu tại `MiniSupermarket.API/Sql/StoredProcedures.sql` (đồng thời tự động khởi tạo khi chạy API): `sp_GetRevenueByCashier`, `sp_GetRevenueByDateRange`, `sp_GetTop5SellingProducts`.
+  * `GET /api/Reports/revenue-by-cashier`: thiết lập `CommandType.StoredProcedure`, đọc bằng `SqlDataReader`, xử lý an toàn `DBNull.Value`.
+* **Tiết 5 – `CheckoutController` (`api/Checkout`):**
+  * `POST /api/Checkout`: Bọc trọn 4 thao tác (`Orders` với `OUTPUT INSERTED.OrderId` → `OrderDetails` → trừ `Products.StockQuantity` → cộng `Customers.RewardPoints`) trong `SqlTransaction`. Khi đặt vượt tồn kho → ném `InvalidOperationException` và `Rollback()` sạch sẽ, trả `400 BadRequest`, không sinh dữ liệu rác.
+  * `DELETE /api/Checkout/cancel/{orderId}`: Hủy hóa đơn trong `SqlTransaction`, tự động hoàn trả tồn kho `Products`, khấu trừ `RewardPoints` an toàn và xóa `OrderDetails` → `Orders`.
 
 ---
 

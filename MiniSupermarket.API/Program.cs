@@ -41,7 +41,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo { Title = "Buổi 4 • Tiệm Tạp hóa Ngọc Mai", Version = "v1" });
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "Tiệm Tạp hóa Ngọc Mai", Version = "v1" });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT",
@@ -64,7 +64,8 @@ if (setupOnly || prepareOnLaunch)
     await db.Database.MigrateAsync();
     await DemoAccountUpgrade.UpgradeLegacyPasswordsAsync(
         db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>());
-    Console.WriteLine("Ngọc Mai • Cơ sở dữ liệu đã sẵn sàng.");
+    await StoredProcedureSeeder.EnsureCreatedAsync(connectionString);
+    Console.WriteLine("Ngọc Mai • Cơ sở dữ liệu và Stored Procedure Buổi 5 đã sẵn sàng.");
     if (setupOnly) return;
 }
 if (app.Environment.IsDevelopment())

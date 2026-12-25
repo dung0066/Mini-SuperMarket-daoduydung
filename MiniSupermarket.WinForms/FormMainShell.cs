@@ -97,8 +97,9 @@ public partial class FormMainShell : Form
             return false;
         }
 
-        // Admin: toàn quyền | Cashier: POS + Khách hàng | Warehouse: Danh mục + Sản phẩm
+        // Admin: toàn quyền | Cashier: POS + Hóa đơn & Chi tiết + Khách hàng | Warehouse: Danh mục + Sản phẩm
         btnPOS.Visible = Permissions.CanOpen(role, AppScreen.Pos);
+        btnOrders.Visible = Permissions.CanOpen(role, AppScreen.Orders);
         btnCategory.Visible = Permissions.CanOpen(role, AppScreen.Category);
         btnProduct.Visible = Permissions.CanOpen(role, AppScreen.Product);
         btnCustomer.Visible = Permissions.CanOpen(role, AppScreen.Customer);
@@ -143,6 +144,9 @@ public partial class FormMainShell : Form
             case AppScreen.Pos:
                 OpenChildForm(Embed<FormPOS>(), "HỆ THỐNG QUẦY BÁN HÀNG & THU NGÂN (POS)", btnPOS);
                 break;
+            case AppScreen.Orders:
+                OpenChildForm(Embed<FormOrders>(), "HÓA ĐƠN, CHI TIẾT ĐƠN HÀNG & DOANH THU CA", btnOrders);
+                break;
             case AppScreen.Product:
                 OpenChildForm(Embed<FormProductManagement>(), "QUẢN LÝ THÔNG TIN SẢN PHẨM & KHO HÀNG", btnProduct);
                 break;
@@ -163,6 +167,9 @@ public partial class FormMainShell : Form
 
     // 1. Bán hàng POS (Admin & Cashier)
     private void btnPOS_Click(object? sender, EventArgs e) => NavigateTo(AppScreen.Pos);
+
+    // 1b. Hóa đơn & Chi tiết đơn hàng (Admin & Cashier)
+    private void btnOrders_Click(object? sender, EventArgs e) => NavigateTo(AppScreen.Orders);
 
     // 2. Quản lý Danh mục (Admin & Warehouse)
     private void btnCategory_Click(object? sender, EventArgs e) => NavigateTo(AppScreen.Category);

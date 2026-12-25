@@ -3,8 +3,8 @@ using System.Drawing.Drawing2D;
 namespace MiniSupermarket.WinForms;
 
 /// <summary>
-/// Nút điều hướng trên Sidebar xanh: nền trong suốt, hover sáng nhẹ,
-/// nút đang chọn là mảng trắng bo góc với chữ xanh (giống tông của form đăng nhập).
+/// Nút điều hướng Sidebar chuẩn Dân Trí Soft:
+/// nền xanh dương tươi trong suốt, hover sáng nhẹ, mục đang chọn nổi bật màu vàng cam ấm.
 /// </summary>
 internal sealed class SidebarButton : Button
 {
@@ -18,10 +18,10 @@ internal sealed class SidebarButton : Button
         FlatStyle = FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;
         BackColor = Color.Transparent;
-        ForeColor = NgocMaiUi.ShellWhite;
-        Font = NgocMaiUi.Emphasis;
+        ForeColor = Color.White;
+        Font = NgocMaiUi.Body;
         Height = 44;
-        Margin = new Padding(0, 0, 0, 4);
+        Margin = new Padding(10, 3, 10, 3);
         TextAlign = ContentAlignment.MiddleLeft;
         Cursor = Cursors.Hand;
         TabStop = true;
@@ -44,33 +44,25 @@ internal sealed class SidebarButton : Button
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
-        var rect = new Rectangle(0, 0, Width - 1, Height - 1);
-        int radius = Math.Max(8, (int)(10 * DeviceDpi / 96F));
+        var rect = new Rectangle(0, 1, Width - 1, Height - 3);
+        int radius = Math.Max(6, (int)(6 * DeviceDpi / 96F));
         using var path = RoundedRect(rect, radius);
 
         if (active)
         {
-            using var fill = new SolidBrush(NgocMaiUi.ShellWhite);
+            using var fill = new SolidBrush(NgocMaiUi.AmberHighlight);
             g.FillPath(fill, path);
         }
         else if (hover || Focused)
         {
-            using var fill = new SolidBrush(Color.FromArgb(Focused && !hover ? 34 : 52, 255, 255, 255));
+            using var fill = new SolidBrush(Color.FromArgb(42, 255, 255, 255));
             g.FillPath(fill, path);
         }
 
-        // Vạch nhấn bên trái cho nút đang chọn.
-        if (active)
-        {
-            using var bar = new SolidBrush(NgocMaiUi.Accent);
-            int h = Height * 5 / 10;
-            g.FillRectangle(bar, 0, (Height - h) / 2, Math.Max(3, (int)(4 * DeviceDpi / 96F)), h);
-        }
-
-        var color = !Enabled ? Color.FromArgb(150, NgocMaiUi.ShellWhite) : active ? NgocMaiUi.Accent : NgocMaiUi.ShellWhite;
-        int pad = (int)(18 * DeviceDpi / 96F);
+        var color = !Enabled ? Color.FromArgb(160, 255, 255, 255) : Color.White;
+        int pad = (int)(14 * DeviceDpi / 96F);
         var textRect = new Rectangle(pad, 0, Width - pad - 8, Height);
-        TextRenderer.DrawText(g, Text, Font, textRect, color,
+        TextRenderer.DrawText(g, Text, active ? NgocMaiUi.Emphasis : NgocMaiUi.Body, textRect, color,
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
     }
 

@@ -65,11 +65,11 @@ public class FormUserManagement : Form
     private void SetupColumns()
     {
         dgvUsers.AutoGenerateColumns = false;
-        NgocMaiUi.AddColumn(dgvUsers, nameof(UserDto.Id), "Mã", 8, 48);
-        NgocMaiUi.AddColumn(dgvUsers, nameof(UserDto.Username), "Tên đăng nhập", 22, 110);
-        NgocMaiUi.AddColumn(dgvUsers, nameof(UserDto.FullName), "Họ và tên", 38, 150, wrap: true);
-        NgocMaiUi.AddColumn(dgvUsers, nameof(UserDto.RoleLabel), "Vai trò", 14, 80);
-        NgocMaiUi.AddColumn(dgvUsers, nameof(UserDto.StatusLabel), "Trạng thái", 18, 100);
+        NgocMaiUi.AddColumn(dgvUsers, nameof(UserDto.Id), "Mã", 7, 44);
+        NgocMaiUi.AddColumn(dgvUsers, nameof(UserDto.Username), "Tên đăng nhập", 20, 105);
+        NgocMaiUi.AddColumn(dgvUsers, nameof(UserDto.FullName), "Họ và tên", 33, 140, wrap: true);
+        NgocMaiUi.AddColumn(dgvUsers, nameof(UserDto.RoleLabel), "Vai trò", 14, 78);
+        NgocMaiUi.AddColumn(dgvUsers, nameof(UserDto.StatusLabel), "Trạng thái", 26, 125);
     }
 
     private async Task LoadUsersAsync()

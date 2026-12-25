@@ -50,12 +50,9 @@ public class FormPOS : Form
         columns.RowCount = 1;
         columns.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        // ── Trái 64%: giỏ hàng ──
+        // ── Trái 64%: giỏ hàng kiểu KiotViet ──
         var left = NgocMaiUi.Stack();
         left.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        var leftTitle = NgocMaiUi.Text("Giỏ hàng thanh toán", NgocMaiUi.Heading, NgocMaiUi.Ink);
-        leftTitle.Margin = new Padding(0, 0, 0, 10);
-        NgocMaiUi.AddRow(left, leftTitle);
 
         var scan = NgocMaiUi.InputField(txtBarcode);
         scan.Margin = new Padding(0, 0, 0, 10);
@@ -64,7 +61,7 @@ public class FormPOS : Form
         NgocMaiUi.StyleGrid(dgvCart);
         NgocMaiUi.AddRow(left, dgvCart, SizeType.Percent, 100);
 
-        NgocMaiUi.StyleButton(btnPlus, "+ SL");
+        NgocMaiUi.StyleButton(btnPlus, "+ SL", secondaryBlue: true);
         NgocMaiUi.StyleButton(btnMinus, "− SL");
         NgocMaiUi.StyleButton(btnRemove, "Xóa dòng", danger: true);
         var tools = NgocMaiUi.Buttons(btnPlus, btnMinus, btnRemove);
@@ -82,43 +79,49 @@ public class FormPOS : Form
         lblStatus.Dock = DockStyle.Fill;
         lblStatus.Margin = new Padding(12, 0, 0, 0);
         bottom.Controls.Add(lblStatus, 1, 0);
-        NgocMaiUi.AddRow(left, NgocMaiUi.Sized(bottom, 36, new Padding(0, 8, 0, 0)));
+        NgocMaiUi.AddRow(left, NgocMaiUi.Sized(bottom, 34, new Padding(0, 8, 0, 0)));
 
-        var leftCard = NgocMaiUi.Card(left, 14);
+        var leftCard = NgocMaiUi.SectionBox("Giỏ hàng thanh toán", left, 12);
         leftCard.Margin = new Padding(0, 0, 12, 0);
         columns.Controls.Add(leftCard, 0, 0);
 
-        // ── Phải 36%: khách hàng & thanh toán ──
+        // ── Phải 36%: khách hàng & thanh toán kiểu KiotViet ──
         var right = NgocMaiUi.Stack();
         right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        var rightTitle = NgocMaiUi.Text("Khách hàng & Thanh toán", NgocMaiUi.Heading, NgocMaiUi.Ink);
-        rightTitle.Margin = new Padding(0, 0, 0, 10);
-        NgocMaiUi.AddRow(right, rightTitle);
 
         var lblLoyalty = NgocMaiUi.Text("Khách hàng thân thiết", NgocMaiUi.Small, NgocMaiUi.Muted);
         lblLoyalty.Margin = new Padding(0, 0, 0, 4);
         NgocMaiUi.AddRow(right, lblLoyalty);
 
-        NgocMaiUi.StyleButton(btnFindCustomer, "Tìm");
+        NgocMaiUi.StyleButton(btnFindCustomer, "Tìm", secondaryBlue: true);
         NgocMaiUi.AddRow(right, NgocMaiUi.InputField(txtCustomerPhone, btnFindCustomer));
 
         lblCustomerName.AutoSize = false;
         lblCustomerName.AutoEllipsis = true;
         lblCustomerName.Dock = DockStyle.Top;
-        lblCustomerName.Height = 28;
-        lblCustomerName.Margin = new Padding(0, 4, 0, 8);
+        lblCustomerName.Height = 26;
+        lblCustomerName.Margin = new Padding(0, 4, 0, 10);
         NgocMaiUi.AddRow(right, lblCustomerName);
 
-        var lblTotalCaption = NgocMaiUi.Text("Tổng tiền cần thanh toán", NgocMaiUi.Small, NgocMaiUi.Muted);
-        lblTotalCaption.Margin = new Padding(0, 0, 0, 2);
-        NgocMaiUi.AddRow(right, lblTotalCaption);
-
+        var totalBox = new Panel
+        {
+            Dock = DockStyle.Top,
+            Height = 76,
+            BackColor = Color.FromArgb(240, 253, 244),
+            Padding = new Padding(12, 8, 12, 8),
+            Margin = new Padding(0, 0, 0, 12)
+        };
+        var lblTotalCaption = NgocMaiUi.Text("TỔNG TIỀN CẦN THANH TOÁN", new Font("Segoe UI", 8.5F, FontStyle.Bold), Color.FromArgb(5, 150, 105));
+        lblTotalCaption.Dock = DockStyle.Top;
+        lblTotalCaption.Height = 18;
+        lblTotalAmount.ForeColor = Color.FromArgb(4, 120, 87);
         lblTotalAmount.AutoSize = false;
         lblTotalAmount.AutoEllipsis = true;
-        lblTotalAmount.Dock = DockStyle.Top;
-        lblTotalAmount.Height = 52;
-        lblTotalAmount.Margin = new Padding(0, 0, 0, 8);
-        NgocMaiUi.AddRow(right, lblTotalAmount);
+        lblTotalAmount.Dock = DockStyle.Fill;
+        lblTotalAmount.TextAlign = ContentAlignment.MiddleRight;
+        totalBox.Controls.Add(lblTotalAmount);
+        totalBox.Controls.Add(lblTotalCaption);
+        NgocMaiUi.AddRow(right, totalBox);
 
         var lblCashCaption = NgocMaiUi.Text("Tiền khách đưa (₫)", NgocMaiUi.Small, NgocMaiUi.Muted);
         lblCashCaption.Margin = new Padding(0, 0, 0, 4);
@@ -157,7 +160,7 @@ public class FormPOS : Form
         btnClearCart.Margin = Padding.Empty;
         NgocMaiUi.AddRow(right, btnClearCart);
 
-        columns.Controls.Add(NgocMaiUi.Card(right, 14), 1, 0);
+        columns.Controls.Add(NgocMaiUi.SectionBox("Khách hàng & Thanh toán", right, 12), 1, 0);
         NgocMaiUi.AddRow(page, columns, SizeType.Percent, 100);
     }
 

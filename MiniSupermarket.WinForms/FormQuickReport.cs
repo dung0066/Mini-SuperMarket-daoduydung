@@ -82,9 +82,9 @@ public class FormQuickReport : Form
         for (int i = 0; i < 3; i++) kpis.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / 3));
         kpis.RowCount = 1;
         kpis.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        kpis.Controls.Add(KpiCard("TỔNG SỐ HÓA ĐƠN", lblTotalOrders, null, new Padding(0, 0, 8, 0)), 0, 0);
-        kpis.Controls.Add(KpiCard("TỔNG DOANH THU", lblTotalRevenue, null, new Padding(4, 0, 4, 0)), 1, 0);
-        kpis.Controls.Add(KpiCard("MẶT HÀNG BÁN CHẠY NHẤT", lblBestSeller, lblBestSellerNote, new Padding(8, 0, 0, 0)), 2, 0);
+        kpis.Controls.Add(KpiCard("TỔNG SỐ HÓA ĐƠN", lblTotalOrders, null, Color.FromArgb(59, 130, 246), new Padding(0, 0, 8, 0)), 0, 0);
+        kpis.Controls.Add(KpiCard("TỔNG DOANH THU", lblTotalRevenue, null, Color.FromArgb(16, 185, 129), new Padding(4, 0, 4, 0)), 1, 0);
+        kpis.Controls.Add(KpiCard("MẶT HÀNG BÁN CHẠY NHẤT", lblBestSeller, lblBestSellerNote, Color.FromArgb(245, 158, 11), new Padding(8, 0, 0, 0)), 2, 0);
         NgocMaiUi.AddRow(content, NgocMaiUi.Sized(kpis, 114, new Padding(0, 0, 0, 12)));
 
         var listTitle = NgocMaiUi.Text("Hóa đơn trong ngày", NgocMaiUi.Heading, NgocMaiUi.Ink);
@@ -102,11 +102,14 @@ public class FormQuickReport : Form
         NgocMaiUi.AddRow(page, NgocMaiUi.Card(content, 14), SizeType.Percent, 100);
     }
 
-    private static Control KpiCard(string caption, Label value, Label? note, Padding margin)
+    private static Control KpiCard(string caption, Label value, Label? note, Color accentColor, Padding margin)
     {
         var inner = NgocMaiUi.Stack();
         inner.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         inner.Padding = new Padding(6, 2, 6, 2);
+
+        var stripe = new Panel { Dock = DockStyle.Top, Height = 4, BackColor = accentColor, Margin = new Padding(0, 0, 0, 6) };
+        NgocMaiUi.AddRow(inner, stripe);
 
         var title = NgocMaiUi.Text(caption, new Font("Segoe UI", 9F, FontStyle.Bold), NgocMaiUi.Muted);
         title.AutoSize = false;
@@ -115,6 +118,7 @@ public class FormQuickReport : Form
         title.Height = 22;
         NgocMaiUi.AddRow(inner, title);
 
+        value.ForeColor = accentColor;
         value.AutoSize = false;
         value.AutoEllipsis = true;
         value.Dock = DockStyle.Fill;

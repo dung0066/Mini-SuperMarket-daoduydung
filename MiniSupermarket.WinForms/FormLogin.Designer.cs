@@ -24,14 +24,17 @@ partial class FormLogin
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
-        ClientSize = new Size(455, 485);
+        ClientSize = new Size(420, 445);
         Text = "Đăng nhập | Tiệm Tạp hóa Ngọc Mai";
 
         var root = NgocMaiUi.Stack();
-        root.Padding = new Padding(12);
+        root.Padding = Padding.Empty;
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        NgocMaiUi.AddRow(root, NgocMaiUi.Sized(NgocMaiUi.BrandBar(), 58, new Padding(0, 0, 0, 10)));
-        NgocMaiUi.AddRow(root, NgocMaiUi.Card(CreateCredentialsPanel(), 18), SizeType.Percent, 100);
+        NgocMaiUi.AddRow(root, NgocMaiUi.Sized(NgocMaiUi.BrandBar(), 54, Padding.Empty));
+
+        var bodyWrap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(22, 16, 22, 18), BackColor = NgocMaiUi.Surface };
+        bodyWrap.Controls.Add(CreateCredentialsPanel());
+        NgocMaiUi.AddRow(root, bodyWrap, SizeType.Percent, 100);
 
         AcceptButton = btnLogin;
         NgocMaiUi.Attach(this, root);

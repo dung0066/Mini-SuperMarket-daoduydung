@@ -501,6 +501,13 @@ internal static class NgocMaiUi
     internal static void Management(Form form, string title, string collection, DataGridView grid, TextBox search,
         Label status, Button find, Button reload, Button add, Button update, Button delete, Action clear,
         Button[] navigation, Control? extraFilter, string[]? actionLabels,
+        params (string Caption, Control Input)[] fields) =>
+        Management(form, title, collection, grid, search, status, find, reload, add, update, delete, clear,
+            navigation, extraFilter, actionLabels, null, fields);
+
+    internal static void Management(Form form, string title, string collection, DataGridView grid, TextBox search,
+        Label status, Button find, Button reload, Button add, Button update, Button delete, Action clear,
+        Button[] navigation, Control? extraFilter, string[]? actionLabels, Control? gridFooter,
         params (string Caption, Control Input)[] fields)
     {
         var before = form.Controls.Cast<Control>().ToArray();
@@ -576,6 +583,12 @@ internal static class NgocMaiUi
 
         StyleGrid(grid);
         AddRow(leftStack, grid, SizeType.Percent, 100);
+
+        if (gridFooter is not null)
+        {
+            gridFooter.Margin = new Padding(0, 8, 0, 0);
+            AddRow(leftStack, gridFooter);
+        }
 
         status.Font = Small;
         status.ForeColor = Muted;

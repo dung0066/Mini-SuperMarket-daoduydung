@@ -1,8 +1,23 @@
+/*
+ * Ho ten sinh vien: Dao Duy Dung
+ * Ma sinh vien: 2124110162
+ * De tai: Tiem Tap hoa Ngoc Mai - Buoi 6 (EF Core nang cao, Phan trang LINQ & Tich hop Client-Server)
+ * Mo ta: Quan ly san pham & kho hang voi phan trang Server-side (products/paged), loc nhom hang va CRUD
+ */
 using System.Net.Http.Json;
 
 namespace MiniSupermarket.WinForms;
 
-/// <summary>Quản lý sản phẩm & kho hàng (dành cho Warehouse, Admin).</summary>
+public sealed class PagedViewResult<T>
+{
+    public int CurrentPage { get; set; }
+    public int PageSize { get; set; }
+    public int TotalItems { get; set; }
+    public int TotalPages { get; set; }
+    public List<T> Items { get; set; } = new();
+}
+
+/// <summary>Quản lý sản phẩm & kho hàng có phân trang LINQ (dành cho Warehouse, Admin).</summary>
 public class FormProductManagement : Form
 {
     private const string AllCategories = "Tất cả nhóm hàng";
@@ -17,6 +32,11 @@ public class FormProductManagement : Form
     private readonly Button btnDelete = new();
     private readonly Label lblStatus = new();
 
+    // Thanh điều hướng phân trang Buổi 6
+    private readonly Button btnPrev = new();
+    private readonly Button btnNext = new();
+    private readonly Label lblPaging = NgocMaiUi.Text("Trang 1 / 1 (Tổng: 0 SP)", NgocMaiUi.Emphasis, NgocMaiUi.Ink);
+
     private readonly TextBox txtId = new() { ReadOnly = true };
     private readonly TextBox txtBarcode = new() { MaxLength = 50 };
     private readonly TextBox txtProductName = new() { MaxLength = 150 };
@@ -25,31 +45,53 @@ public class FormProductManagement : Form
     private readonly NumericUpDown nudStock = new() { Maximum = 1_000_000, ThousandsSeparator = true };
     private readonly ComboBox cboCategory = new() { DropDownStyle = ComboBoxStyle.DropDownList };
 
-    private List<ProductDto> products = [];
+    private int _currentPage = 1;
+    private readonly int _pageSize = 5;
+    private int _totalPages = 1;
     private bool loadingCategories;
 
     public FormProductManagement()
     {
         StartPosition = FormStartPosition.CenterParent;
-        NgocMaiUi.Management(this, "Sản phẩm", "Danh sách sản phẩm & tồn kho", dgvProducts, txtSearchBarcode,
+        var pagingBar = BuildPagingBar();
+
+        NgocMaiUi.Management(this, "Sản phẩm", "Danh sách sản phẩm & tồn kho (Phân trang LINQ)", dgvProducts, txtSearchBarcode,
             lblStatus, btnSearch, btnLoad, btnAdd, btnUpdate, btnDelete, ClearForm,
             Array.Empty<Button>(),
-            cboFilterCategory, null,
+            cboFilterCategory, null, pagingBar,
             ("Mã sản phẩm", txtId), ("Mã vạch", txtBarcode), ("Tên sản phẩm", txtProductName),
             ("Đơn giá (₫)", nudPrice), ("Tồn kho", nudStock), ("Nhóm hàng", cboCategory));
 
         SetupColumns();
-        Load += async (_, _) => await ReloadAsync();
-        btnLoad.Click += async (_, _) => await ReloadAsync();
-        btnSearch.Click += (_, _) => ApplyFilter();
-        txtSearchBarcode.TextChanged += (_, _) => ApplyFilter();
-        txtSearchBarcode.KeyDown += (_, e) =>
+        Load += async (_, _) => await InitialiseAsync();
+        btnLoad.Click += async (_, _) => await InitialiseAsync();
+        btnSearch.Click += async (_, _) => { _currentPage = 1; await LoadProductsPagedAsync(); };
+        txtSearchBarcode.KeyDown += async (_, e) =>
         {
             if (e.KeyCode != Keys.Enter) return;
             e.SuppressKeyPress = true;
-            ApplyFilter();
+            _currentPage = 1;
+            await LoadProductsPagedAsync();
         };
-        cboFilterCategory.SelectedIndexChanged += (_, _) => { if (!loadingCategories) ApplyFilter(); };
+        cboFilterCategory.SelectedIndexChanged += async (_, _) =>
+        {
+            if (loadingCategories) return;
+            _currentPage = 1;
+            await LoadProductsPagedAsync();
+        };
+        btnPrev.Click += async (_, _) =>
+        {
+            if (_currentPage <= 1) return;
+            _currentPage--;
+            await LoadProductsPagedAsync();
+        };
+        btnNext.Click += async (_, _) =>
+        {
+            if (_currentPage >= _totalPages) return;
+            _currentPage++;
+            await LoadProductsPagedAsync();
+        };
+
         btnAdd.Click += async (_, _) => await AddAsync();
         btnUpdate.Click += async (_, _) => await UpdateAsync();
         btnDelete.Click += async (_, _) => await DeleteAsync();
@@ -70,6 +112,32 @@ public class FormProductManagement : Form
         };
     }
 
+    private Control BuildPagingBar()
+    {
+        NgocMaiUi.StyleButton(btnPrev, "<< Trang trước");
+        NgocMaiUi.StyleButton(btnNext, "Trang sau >>");
+        btnPrev.Margin = Padding.Empty;
+        btnNext.Margin = Padding.Empty;
+        btnPrev.Anchor = AnchorStyles.Left;
+        btnNext.Anchor = AnchorStyles.Right;
+
+        lblPaging.AutoSize = false;
+        lblPaging.Dock = DockStyle.Fill;
+        lblPaging.TextAlign = ContentAlignment.MiddleCenter;
+
+        var bar = NgocMaiUi.Stack(3);
+        bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        bar.RowCount = 1;
+        bar.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        bar.Controls.Add(btnPrev, 0, 0);
+        bar.Controls.Add(lblPaging, 1, 0);
+        bar.Controls.Add(btnNext, 2, 0);
+
+        return NgocMaiUi.Sized(bar, 36);
+    }
+
     private void SetupColumns()
     {
         dgvProducts.AutoGenerateColumns = false;
@@ -82,16 +150,16 @@ public class FormProductManagement : Form
         NgocMaiUi.AddColumn(dgvProducts, nameof(ProductDto.StockStatus), "Trạng thái", 11, 80);
     }
 
-    // ───────────────────────── Tải dữ liệu ─────────────────────────
+    // ───────────────────────── Tải dữ liệu phân trang (Buổi 6) ─────────────────────────
 
-    private async Task ReloadAsync()
+    private async Task InitialiseAsync()
     {
         try
         {
             SetBusy(true);
             await LoadCategoriesAsync();
-            products = await ApiClientService.Client.GetFromJsonAsync<List<ProductDto>>("products/with-category") ?? [];
-            ApplyFilter();
+            _currentPage = 1;
+            await LoadProductsPagedCoreAsync();
             ClearForm();
         }
         catch (Exception ex)
@@ -120,20 +188,41 @@ public class FormProductManagement : Form
         loadingCategories = false;
     }
 
-    private void ApplyFilter()
+    private async Task LoadProductsPagedAsync()
     {
-        string keyword = txtSearchBarcode.Text.Trim();
+        try
+        {
+            SetBusy(true);
+            await LoadProductsPagedCoreAsync();
+        }
+        catch (Exception ex)
+        {
+            lblStatus.Text = "Lỗi tải trang dữ liệu";
+            ShowError("Lỗi lấy dữ liệu sản phẩm phân trang: " + ex.Message);
+        }
+        finally { SetBusy(false); }
+    }
+
+    private async Task LoadProductsPagedCoreAsync()
+    {
+        string search = txtSearchBarcode.Text.Trim();
         int categoryId = cboFilterCategory.SelectedValue is int id ? id : 0;
-        var visible = products.Where(p =>
-            (categoryId == 0 || p.CategoryId == categoryId)
-            && (keyword.Length == 0
-                || p.Barcode.Contains(keyword, StringComparison.CurrentCultureIgnoreCase)
-                || p.ProductName.Contains(keyword, StringComparison.CurrentCultureIgnoreCase))).ToList();
-        dgvProducts.DataSource = visible;
+
+        string url = $"products/paged?keyword={Uri.EscapeDataString(search)}&categoryId={categoryId}&pageNumber={_currentPage}&pageSize={_pageSize}";
+        var result = await ApiClientService.Client.GetFromJsonAsync<PagedViewResult<ProductDto>>(url);
+
+        if (result is null) return;
+
+        _currentPage = result.CurrentPage < 1 ? 1 : result.CurrentPage;
+        _totalPages = result.TotalPages == 0 ? 1 : result.TotalPages;
+
+        dgvProducts.DataSource = result.Items;
         dgvProducts.ClearSelection();
-        lblStatus.Text = visible.Count == 0
+
+        lblPaging.Text = $"Trang {_currentPage} / {_totalPages} (Tổng: {result.TotalItems} SP)";
+        lblStatus.Text = result.Items.Count == 0
             ? "Không có sản phẩm phù hợp."
-            : $"{visible.Count} sản phẩm   ·   {visible.Count(p => p.IsLowStock)} sắp hết (tồn ≤ 20)";
+            : $"Đang hiển thị {result.Items.Count}/{result.TotalItems} sản phẩm (Trang {_currentPage}/{_totalPages})   ·   {result.Items.Count(p => p.IsLowStock)} sắp hết (tồn ≤ 20)";
     }
 
     private void FillFromRow(int rowIndex)
@@ -220,7 +309,8 @@ public class FormProductManagement : Form
                 ShowError($"API trả về {(int)response.StatusCode} ({response.ReasonPhrase}).\n{detail}");
                 return;
             }
-            await ReloadAsync();
+            await LoadProductsPagedCoreAsync();
+            ClearForm();
             MessageBox.Show(successMessage, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex) { ShowError(ex.Message); }
@@ -242,6 +332,8 @@ public class FormProductManagement : Form
     private void SetBusy(bool busy)
     {
         btnLoad.Enabled = btnAdd.Enabled = btnUpdate.Enabled = btnDelete.Enabled = btnSearch.Enabled = !busy;
+        btnPrev.Enabled = !busy && _currentPage > 1;
+        btnNext.Enabled = !busy && _currentPage < _totalPages;
         if (busy) lblStatus.Text = "Đang xử lý...";
     }
 

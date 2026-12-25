@@ -45,6 +45,67 @@ public class ProductsController(SupermarketDbContext db) : ControllerBase
             })
             .ToListAsync());
 
+    // Buổi 6 – Phân trang LINQ (.Skip / .Take) + Eager Loading (.Include) + Tìm kiếm + Lọc nhóm hàng (Bài 6.2)
+    // GET: api/products/paged?keyword=sua&categoryId=1&pageNumber=1&pageSize=5
+    [HttpGet("paged")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetPagedProducts(
+        [FromQuery] string? keyword,
+        [FromQuery] int? categoryId,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 5,
+        CancellationToken cancellationToken = default)
+    {
+        if (pageNumber < 1) pageNumber = 1;
+        if (pageSize < 1 || pageSize > 50) pageSize = 5;
+
+        var query = db.Products
+            .Include(p => p.Category)
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (categoryId.HasValue && categoryId.Value > 0)
+        {
+            query = query.Where(p => p.CategoryId == categoryId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            string search = keyword.Trim().ToLower();
+            query = query.Where(p => p.ProductName.ToLower().Contains(search)
+                                  || p.Barcode.ToLower().Contains(search));
+        }
+
+        int totalItems = await query.CountAsync(cancellationToken);
+        int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+        if (totalPages > 0 && pageNumber > totalPages) pageNumber = totalPages;
+
+        var items = await query
+            .OrderBy(p => p.ProductId)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(p => new ProductItemDto
+            {
+                ProductId = p.ProductId,
+                Barcode = p.Barcode,
+                ProductName = p.ProductName,
+                Price = p.Price,
+                StockQuantity = p.StockQuantity,
+                CategoryId = p.CategoryId,
+                CategoryName = p.Category != null ? p.Category.CategoryName : string.Empty
+            })
+            .ToListAsync(cancellationToken);
+
+        return Ok(new PagedResult<ProductItemDto>
+        {
+            CurrentPage = pageNumber,
+            PageSize = pageSize,
+            TotalItems = totalItems,
+            TotalPages = totalPages,
+            Items = items
+        });
+    }
+
     // Buổi 4 – Tra cứu theo mã vạch cho màn hình POS (Admin, Cashier, Warehouse)
     [HttpGet("barcode/{barcode}")]
     public async Task<IActionResult> GetByBarcode(string barcode, CancellationToken cancellationToken)

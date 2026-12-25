@@ -1,7 +1,7 @@
 # 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
 
 > **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)  
-> **Bài thực hành:** Buổi 1–5 – CRUD, JWT phân quyền, SQL Server & EF Core Code-First, WinForms Shell & RBAC, ADO.NET, Stored Procedure & `SqlTransaction` (ACID)  
+> **Bài thực hành:** Buổi 1–6 – CRUD, JWT phân quyền, SQL Server & EF Core Code-First, WinForms Shell & RBAC, ADO.NET & `SqlTransaction`, Phân trang LINQ & Tích hợp Client-Server  
 > **Sinh viên thực hiện:** Đào Duy Dũng  
 > **MSSV:** 2124110162
 
@@ -103,6 +103,8 @@ Mini-SuperMarket-daoduydung/
 | GET | `/reports/top-5-selling-products` | Gọi Stored Procedure `sp_GetTop5SellingProducts` (Buổi 5 – Bài 3.2) |
 | POST | `/checkout` | Thanh toán POS đa bảng bọc `SqlTransaction` chuẩn ACID (Buổi 5 – Tiết 5) |
 | DELETE | `/checkout/cancel/{orderId}` | Hủy hóa đơn & hoàn trả tồn kho, trừ điểm thưởng trong `SqlTransaction` (Buổi 5 – Mở rộng) |
+| GET | `/products/paged?keyword=&categoryId=&pageNumber=1&pageSize=5` | Phân trang LINQ (`.Skip().Take()`) + Eager Loading `.Include(p => p.Category)` + lọc nhóm hàng (Buổi 6) |
+| GET | `/customers/paged?keyword=&pageNumber=1&pageSize=5` | Phân trang khách hàng thân thiết sắp xếp giảm dần theo `RewardPoints` (Buổi 6 – Bài 6.1) |
 
 **Mã trả về:** `200/201/204` thành công · `400` thiếu/sai dữ liệu · `401` chưa đăng nhập · `403` không đủ quyền · `404` không tìm thấy · `409` trùng SĐT hoặc nhóm đang chứa sản phẩm.
 
@@ -291,6 +293,23 @@ Buổi 5 bổ sung tầng truy xuất dữ liệu **ADO.NET thuần (`Microsoft.
 * **Tiết 5 – `CheckoutController` (`api/Checkout`):**
   * `POST /api/Checkout`: Bọc trọn 4 thao tác (`Orders` với `OUTPUT INSERTED.OrderId` → `OrderDetails` → trừ `Products.StockQuantity` → cộng `Customers.RewardPoints`) trong `SqlTransaction`. Khi đặt vượt tồn kho → ném `InvalidOperationException` và `Rollback()` sạch sẽ, trả `400 BadRequest`, không sinh dữ liệu rác.
   * `DELETE /api/Checkout/cancel/{orderId}`: Hủy hóa đơn trong `SqlTransaction`, tự động hoàn trả tồn kho `Products`, khấu trừ `RewardPoints` an toàn và xóa `OrderDetails` → `Orders`.
+
+---
+
+## Buổi 6 – Entity Framework Core nâng cao, Phân trang LINQ & Tích hợp Client-Server
+
+* **Backend (`PagedResponseDto.cs`, `ProductsController`, `CustomersController`):**
+  * `GET /api/products/paged?keyword=&categoryId=&pageNumber=1&pageSize=5`: Kết hợp Eager Loading `.Include(p => p.Category)`, `.AsNoTracking()`, tìm kiếm theo tên/mã vạch, lọc nhóm hàng (Bài 6.2) và phân trang máy chủ `.OrderBy(...).Skip(...).Take(...)` sinh T-SQL `OFFSET ... ROWS FETCH NEXT ... ROWS ONLY`. Trả về `PagedResult<ProductItemDto>` gồm `currentPage`, `pageSize`, `totalItems`, `totalPages`, `items`.
+  * `GET /api/customers/paged?keyword=&pageNumber=1&pageSize=5` (Bài 6.1): Phân trang khách hàng thân thiết, sắp xếp giảm dần theo điểm thưởng `RewardPoints`.
+* **WinForms (`FormProductManagement.cs`):**
+  * Tích hợp thanh điều hướng phân trang **`<< Trang trước` · `Trang X / Y (Tổng: Z SP)` · `Trang sau >>`** gọi bất đồng bộ `GET /api/products/paged` kèm tìm kiếm, lọc theo ComboBox nhóm hàng và CRUD trực tiếp xuống SQL Server.
+
+### Nghiệm thu Buổi 6 (Rubric 5 tiêu chí)
+1. **Backend Paging:** Gọi `GET /api/products/paged?pageNumber=1&pageSize=5` trên Swagger trả `200 OK` gồm `currentPage: 1`, `pageSize: 5`, `totalItems: 20`, `totalPages: 4`, `items` đúng 5 sản phẩm đầu tiên.
+2. **Eager Loading:** Mỗi phần tử trong `items` có đầy đủ `categoryName` (không bị `null`) từ `.Include(p => p.Category)`.
+3. **Tìm kiếm & Lọc nhóm hàng (Bài 6.2):** Nhập `keyword=Oreo` hoặc `categoryId=1` trên Swagger / WinForms → bảng lọc chính xác và tự động tính lại `totalItems`, `totalPages`.
+4. **WinForms Paging:** Mở **Sản phẩm & Kho** trên WinForms, bấm `Trang sau >>` / `<< Trang trước` → chuyển trang mượt mà, nút tự bật/tắt ở trang đầu và trang cuối.
+5. **CRUD & Mở rộng (Bài 6.1):** Thêm / sửa / xóa sản phẩm trực tiếp xuống SQL Server; gọi `GET /api/customers/paged?pageNumber=1&pageSize=5` trả về danh sách khách hàng xếp giảm dần theo `rewardPoints`.
 
 ---
 

@@ -21,6 +21,51 @@ namespace MiniSupermarket.API.Controllers
             return customer is null ? NotFound(new { message = "Không tìm thấy khách hàng!" }) : Ok(customer);
         }
 
+        // Buổi 6 (Bài 6.1) – Phân trang khách hàng thân thiết, sắp xếp giảm dần theo điểm thưởng RewardPoints
+        // GET: api/customers/paged?keyword=&pageNumber=1&pageSize=5
+        [HttpGet("paged")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetPagedCustomers(
+            [FromQuery] string? keyword,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 5,
+            CancellationToken cancellationToken = default)
+        {
+            if (pageNumber < 1) pageNumber = 1;
+            if (pageSize < 1 || pageSize > 50) pageSize = 5;
+
+            var query = db.Customers
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                string search = keyword.Trim().ToLower();
+                query = query.Where(c => c.CustomerName.ToLower().Contains(search)
+                                      || c.PhoneNumber.Contains(search));
+            }
+
+            int totalItems = await query.CountAsync(cancellationToken);
+            int totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+            if (totalPages > 0 && pageNumber > totalPages) pageNumber = totalPages;
+
+            var items = await query
+                .OrderByDescending(c => c.RewardPoints)
+                .ThenBy(c => c.CustomerId)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+
+            return Ok(new PagedResult<Customer>
+            {
+                CurrentPage = pageNumber,
+                PageSize = pageSize,
+                TotalItems = totalItems,
+                TotalPages = totalPages,
+                Items = items
+            });
+        }
+
         [HttpGet("search")]
         public async Task<IActionResult> Search([FromQuery] string keyword)
         {
